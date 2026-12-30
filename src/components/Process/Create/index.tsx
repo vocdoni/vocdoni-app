@@ -100,6 +100,10 @@ type UpdateProcessRequest = {
  */
 const isDraftLimitError = (error: unknown) => apiErrorDetails(error)?.code === ErrorCode.DraftLimitReached
 
+/** A failure the next save may get past: no API answer, a server error, or a rate limit. */
+const isTransientDraftError = (error: unknown) =>
+  !(error instanceof VocdoniApiError) || error.status >= 500 || error.status === 429
+
 const saveTimeoutMs = 30000
 
 /** Every draft write (auto-save, manual save, publish) runs under this key, for whoever shows the saving state. */
@@ -297,15 +301,25 @@ export const useFormDraftSaver = (
   // A draft opened here is written once more by the next auto-save, without being dirty: the backend
   // rebuilds its census and price only on a save. Keyed by id, so it never writes onto another draft.
   const resaveDraftIdRef = useRef<string | null>(null)
+  // The stored draft differs from the form's baseline: an auto-save, save-and-leave or publish wrote the
+  // form without rebaselining it. A revert to the baseline must still be written, and a tab closed meanwhile prompts.
+  const staleBaselineDraftIdRef = useRef<string | null>(null)
   const markDraftLoaded = useCallback((id: string, resave = false) => {
     loadedDraftIdRef.current = id
+    // A freshly loaded draft matches the form's baseline
+    staleBaselineDraftIdRef.current = null
     if (resave) resaveDraftIdRef.current = id
+  }, [])
+  const markBaselineStale = useCallback((id: string) => {
+    staleBaselineDraftIdRef.current = id
   }, [])
   // Called as the form is emptied (reset, discarded): `draftIdRef` only follows on the next render
   const forgetLoadedDraft = useCallback(() => {
     loadedDraftIdRef.current = null
     resaveDraftIdRef.current = null
+    staleBaselineDraftIdRef.current = null
   }, [])
+  const isDraftLoaded = useCallback((id: string) => loadedDraftIdRef.current === id, [])
 
   useEffect(() => {
     draftIdRef.current = draftId
@@ -410,7 +424,8 @@ export const useFormDraftSaver = (
       if (skipNextSaveRef.current) return 'skipped'
       const openDraftId = draftIdRef.current
       const holdsOpenDraft = !!openDraftId && loadedDraftIdRef.current === openDraftId
-      const resave = holdsOpenDraft && resaveDraftIdRef.current === openDraftId
+      const resaveRequested = holdsOpenDraft && resaveDraftIdRef.current === openDraftId
+      const resave = resaveRequested || (holdsOpenDraft && staleBaselineDraftIdRef.current === openDraftId)
       // A clean form is still written onto the draft it holds when the user asked for it, or it was just opened
       if (!isDirty && !(holdsOpenDraft && (!isAutoSave || resave))) return 'skipped'
       // A draft can't be created without its owner org: wait for the address to resolve
@@ -424,8 +439,10 @@ export const useFormDraftSaver = (
       if (isAutoSave && pendingWriteRef.current) return 'skipped'
 
       try {
-        // One attempt only: a draft that refuses the write (locked by its payment) is not retried on every blur
+        // Taken once per save: the catch gives it back only after a transient failure (network, 5xx, 429)
         resaveDraftIdRef.current = null
+        // Before the write lands, so an edit reverted while it runs already counts as pending
+        if (isDirty && !onSaved && holdsOpenDraft) staleBaselineDraftIdRef.current = openDraftId
         // A draft is an unpublished process, so it is saved through the same
         // structured create/update requests the publish step uses. The values
         // are read when the write runs, not when it is queued, so a save that
@@ -439,12 +456,26 @@ export const useFormDraftSaver = (
         })
         // A clean form has no leave prompt to snooze
         if (isDirty) saveCooldown?.(saveTimeoutMs)
+        // A rebaselined or clean write leaves the stored draft matching the form
+        const rebaselined = !!onSaved && !!sent.form && draftIdRef.current === writtenId
+        if (rebaselined || !isDirty) {
+          if (staleBaselineDraftIdRef.current === writtenId) staleBaselineDraftIdRef.current = null
+        } else if (!onSaved && loadedDraftIdRef.current === writtenId) {
+          staleBaselineDraftIdRef.current = writtenId
+        }
         setDraftLimitReached(false)
         paymentLockNotifiedRef.current = false
         // Not when the form has moved to another draft (or none) while the write ran: the rebaseline is for this one
         if (sent.form && draftIdRef.current === writtenId) onSaved?.(sent.form)
         return 'saved'
       } catch (e) {
+        const retryable = !draftSavePaymentErrorMessage(notifyRef.current.t, e) && isTransientDraftError(e)
+        if (retryable) {
+          if (resaveRequested && loadedDraftIdRef.current === openDraftId) resaveDraftIdRef.current = openDraftId
+        } else if (!isDirty && staleBaselineDraftIdRef.current === openDraftId) {
+          // A refusal would repeat on every blur, and a clean form has nothing else to write
+          staleBaselineDraftIdRef.current = null
+        }
         // Check if it's a draft limit error
         if (isDraftLimitError(e)) {
           setDraftLimitReached(true)
@@ -494,14 +525,25 @@ export const useFormDraftSaver = (
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!isDirtyRef.current) return
+      saveDraftRef.current(true)
+      // Not while the publish dialog holds the draft: its payment may redirect to the bank
+      const revertPending =
+        !skipNextSaveRef.current && !!draftIdRef.current && staleBaselineDraftIdRef.current === draftIdRef.current
+      if (!isDirtyRef.current && !revertPending) return
       e.preventDefault()
       e.returnValue = ''
-      saveDraftRef.current(true)
     }
     window.addEventListener('beforeunload', handleBeforeUnload)
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
   }, [])
+
+  // Leaving inside the app without a blur (the browser's Back button) still writes a pending revert
+  useEffect(
+    () => () => {
+      if (!isDirtyRef.current && staleBaselineDraftIdRef.current) void saveDraftRef.current(true)
+    },
+    []
+  )
 
   useEffect(() => {
     const handleFocusOut = () => {
@@ -543,6 +585,8 @@ export const useFormDraftSaver = (
     createdDraftId,
     markDraftLoaded,
     forgetLoadedDraft,
+    isDraftLoaded,
+    markBaselineStale,
   }
 }
 
@@ -807,8 +851,17 @@ const ProcessCreateView = () => {
     onOpen: openConfirmationModal,
     onClose: () => setLeaveConfirmationOpen(false),
   })
-  const { saveDraft, skipSave, writeDraft, clearPublishedDraftId, createdDraftId, markDraftLoaded, forgetLoadedDraft } =
-    useFormDraftSaver(isDirty, methods.getValues, effectiveDraftId, storeDraftId, saveCooldown)
+  const {
+    saveDraft,
+    skipSave,
+    writeDraft,
+    clearPublishedDraftId,
+    createdDraftId,
+    markDraftLoaded,
+    forgetLoadedDraft,
+    isDraftLoaded,
+    markBaselineStale,
+  } = useFormDraftSaver(isDirty, methods.getValues, effectiveDraftId, storeDraftId, saveCooldown)
   // Only a draft opened here is read into the form; the one it created itself is already in it
   const isOwnDraft = !!effectiveDraftId && effectiveDraftId === createdDraftId
   const { data: formDraft } = useDraft(effectiveDraftId, { enabled: !isOwnDraft })
@@ -833,6 +886,8 @@ const ProcessCreateView = () => {
   useEffect(() => {
     if (!effectiveDraftId || formDraft !== null) return
     clearPublishedDraftId(effectiveDraftId)
+    // The form keeps what it holds, but no longer as a draft to write onto
+    forgetLoadedDraft()
     if (draftId === effectiveDraftId) {
       setSearchParams(
         (params) => {
@@ -842,7 +897,7 @@ const ProcessCreateView = () => {
         { replace: true }
       )
     }
-  }, [formDraft, effectiveDraftId, draftId, clearPublishedDraftId, setSearchParams])
+  }, [formDraft, effectiveDraftId, draftId, clearPublishedDraftId, forgetLoadedDraft, setSearchParams])
 
   useEffect(() => {
     setFormDraftLoaded(true)
@@ -865,6 +920,18 @@ const ProcessCreateView = () => {
     // No re-save while its payment is open in the publish dialog (a return from checkout): that write would be refused
     if (effectiveDraftId) markDraftLoaded(effectiveDraftId, !publishDialog)
   }, [formDraft, isOwnDraft, groupId, methods])
+
+  // "New vote" from an opened draft leaves its content in the form: an unedited one is emptied, so the next
+  // edit does not write onto it. A dirty form is kept as it is, typed text is never dropped.
+  const previousDraftIdRef = useRef(draftId)
+  useEffect(() => {
+    const previousDraftId = previousDraftIdRef.current
+    previousDraftIdRef.current = draftId
+    if (!previousDraftId || draftId || effectiveDraftId || isFormDirty || !isDraftLoaded(previousDraftId)) return
+    forgetLoadedDraft()
+    reset()
+    setNextId(Date.now().toString())
+  }, [draftId, effectiveDraftId, isFormDirty, isDraftLoaded, forgetLoadedDraft, reset])
 
   const resetForm = () => {
     forgetLoadedDraft()
@@ -913,7 +980,9 @@ const ProcessCreateView = () => {
   const markSaved = (sent: Process) => {
     // A reset also ends `isSubmitting`: a Publish queued behind this save writes the form itself
     if (methods.formState.isSubmitting) return
-    methods.reset(sent, {
+    // A group is left out of the census until voter authentication is set up: it stays an unsaved change
+    const groupNotSent = !!sent.groupId && !buildCensusSpec(sent, disableAnonymousVoting).groupId
+    methods.reset(groupNotSent ? { ...sent, groupId: '' } : sent, {
       keepValues: true,
       keepErrors: true,
       keepIsSubmitted: true,
@@ -921,6 +990,7 @@ const ProcessCreateView = () => {
       keepTouched: true,
       keepIsSubmitSuccessful: true,
     })
+    if (groupNotSent) methods.setValue('groupId', methods.getValues('groupId'), { shouldDirty: true })
   }
 
   const handleManualSave = async () => {
@@ -1013,6 +1083,9 @@ const ProcessCreateView = () => {
       // it resolves the draft id inside the queue, so a blur auto-save still in flight
       // is updated rather than raced.
       const processId = await writeDraft(() => request)
+      // The write does not rebaseline the form: a dirty form now differs from what is stored
+      if (isFormDirty) markBaselineStale(processId)
+      else markDraftLoaded(processId)
       // The dialog checks the balance as it is now: re-read every page of the wallet
       // (the key's tail is the page and its size)
       void queryClient.invalidateQueries({ queryKey: QueryKeys.organization.wallet(organization?.address).slice(0, 3) })

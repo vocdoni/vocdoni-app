@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { PropsWithChildren } from 'react'
 import type { Blocker } from 'react-router'
-import { Route, Routes, useLocation, useNavigate } from 'react-router'
+import { generatePath, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { createTestQueryClient, fireEvent, render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { CensusTypes } from '../Census/CensusType'
@@ -841,10 +841,17 @@ describe('the wizard around the publish dialog', () => {
     return <p>{`at:${pathname}${search}`}</p>
   }
 
+  // The "New vote" link: the create path without its draft id
+  const NewVoteButton = () => {
+    const navigate = useNavigate()
+    return <button onClick={() => navigate(generatePath(AppRoutes.processes.create))}>new vote</button>
+  }
+
   const renderWizard = (url: string, queryClient = createTestQueryClient()) =>
     render(
       <TestMemoryRouter initialEntries={[url]}>
         <LocationProbe />
+        <NewVoteButton />
         <Routes>
           <Route path={AppRoutes.processes.create} element={<ProcessCreate />} />
           <Route path={AppRoutes.processes.createReturn} element={<ProcessCreate />} />
@@ -1367,6 +1374,119 @@ describe('the wizard around the publish dialog', () => {
 
       await act(async () => {})
       expect(mockApiClient.elections.update).not.toHaveBeenCalled()
+    })
+
+    it('saves the original title again when an auto-saved edit is reverted', async () => {
+      localStorage.clear()
+      mockApiClient.elections.get.mockResolvedValue(savedDraft)
+      renderWizard(`/admin/processes/create?draftId=${draftId}`)
+
+      const title = await screen.findByPlaceholderText('Voting Process Title')
+      await waitFor(() => expect(title).toHaveValue('Saved draft'))
+
+      const user = userEvent.setup()
+      await user.type(title, ' edited')
+      await user.tab()
+      await waitFor(() =>
+        expect(mockApiClient.elections.update).toHaveBeenLastCalledWith(
+          draftId,
+          expect.objectContaining({ title: { default: 'Saved draft edited' } })
+        )
+      )
+
+      await user.type(title, '{backspace}'.repeat(' edited'.length))
+      await user.tab()
+      await waitFor(() =>
+        expect(mockApiClient.elections.update).toHaveBeenLastCalledWith(
+          draftId,
+          expect.objectContaining({ title: { default: 'Saved draft' } })
+        )
+      )
+    })
+
+    it('saves the original title again after a publish stored an edit that was then reverted', async () => {
+      localStorage.clear()
+      mockApiClient.elections.get.mockResolvedValue(savedDraft)
+      renderWizard(`/admin/processes/create?draftId=${draftId}`)
+
+      const title = await screen.findByPlaceholderText('Voting Process Title')
+      await waitFor(() => expect(title).toHaveValue('Saved draft'))
+
+      // Leaving the untouched field writes the opened draft once more, so the edit below is only in the publish write
+      const user = userEvent.setup()
+      await user.click(title)
+      await user.tab()
+      await waitFor(() => expect(mockApiClient.elections.update).toHaveBeenCalledTimes(1))
+
+      await user.click(title)
+      await user.type(title, ' edited')
+      // Submitting with the field still focused, so no blur auto-save writes the edit first
+      fireEvent.submit(document.getElementById('process-create') as HTMLFormElement)
+      expect(await screen.findByText(`view:${draftId}:{"kind":"summary"}`)).toBeInTheDocument()
+      expect(mockApiClient.elections.update).toHaveBeenLastCalledWith(
+        draftId,
+        expect.objectContaining({ title: { default: 'Saved draft edited' } })
+      )
+      fireEvent.click(screen.getByRole('button', { name: 'view-back' }))
+
+      await user.type(title, '{backspace}'.repeat(' edited'.length))
+      await user.tab()
+      await waitFor(() =>
+        expect(mockApiClient.elections.update).toHaveBeenLastCalledWith(
+          draftId,
+          expect.objectContaining({ title: { default: 'Saved draft' } })
+        )
+      )
+    })
+
+    it('empties the form on "New vote" when it only holds an unedited opened draft', async () => {
+      localStorage.clear()
+      mockApiClient.elections.get.mockResolvedValue(savedDraft)
+      renderWizard(`/admin/processes/create?draftId=${draftId}`)
+
+      const title = await screen.findByPlaceholderText('Voting Process Title')
+      await waitFor(() => expect(title).toHaveValue('Saved draft'))
+
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('button', { name: 'new vote' }))
+      await waitFor(() => expect(title).toHaveValue(''))
+
+      await user.type(title, 'Fresh')
+      await user.tab()
+      await waitFor(() => expect(mockApiClient.elections.create).toHaveBeenCalledTimes(1))
+      expect(mockApiClient.elections.create).toHaveBeenCalledWith(
+        expect.objectContaining({ title: { default: 'Fresh' } })
+      )
+      expect(mockApiClient.elections.update).not.toHaveBeenCalled()
+      expect(JSON.stringify(mockApiClient.elections.create.mock.calls[0][0])).not.toContain('Saved question')
+    })
+
+    it('keeps a picked group unsaved after a manual save, when the census does not send it', async () => {
+      localStorage.clear()
+      renderWizard('/admin/processes/create/group-b')
+
+      const user = userEvent.setup()
+      await user.type(screen.getByPlaceholderText('Voting Process Title'), 'My vote')
+      await user.click(screen.getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(mockApiClient.elections.create).toHaveBeenCalledTimes(1))
+      await screen.findByText('Draft saved')
+      // The census carries no voter authentication, so the group was not sent
+      expect(mockApiClient.elections.update).toHaveBeenLastCalledWith(
+        draftId,
+        expect.objectContaining({ census: expect.not.objectContaining({ groupId: 'group-b' }) })
+      )
+
+      // Past the save cooldown the form still holds the unsaved group
+      const now = Date.now()
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 10 * 60 * 1000)
+      try {
+        // A plain click: moving the focus would auto-save the form and start a new cooldown
+        mockUseBlocker.mockClear()
+        fireEvent.click(screen.getByTestId('wizard-settings-toggle'))
+        await waitFor(() => expect(mockUseBlocker).toHaveBeenLastCalledWith(true))
+      } finally {
+        clock.mockRestore()
+      }
     })
   })
 })
