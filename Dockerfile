@@ -8,7 +8,18 @@ RUN corepack enable && corepack prepare pnpm@10.16.1 --activate
 RUN pnpm install --frozen-lockfile --ignore-scripts
 
 COPY . .
-RUN pnpm prepare && pnpm build && pnpm prune --prod --ignore-scripts
+# Secrets are not part of the layer cache key: the commit keeps a build without the key from being reused with it.
+ARG COMMIT_SHA=
+# Only says whether the key is there, see posthogChunkIds in vite.config.ts.
+RUN --mount=type=secret,id=posthog_cli_api_key \
+    if [ -s /run/secrets/posthog_cli_api_key ]; then export POSTHOG_CHUNK_IDS=1; fi; \
+    pnpm prepare && pnpm build
+# The PostHog key comes in as a BuildKit secret so it never lands in an image layer:
+#   docker build --secret id=posthog_cli_api_key,env=POSTHOG_CLI_API_KEY .
+RUN --mount=type=secret,id=posthog_cli_api_key \
+    POSTHOG_CLI_API_KEY="$(cat /run/secrets/posthog_cli_api_key 2>/dev/null || true)" \
+    sh scripts/posthog-sourcemaps.sh dist
+RUN pnpm prune --prod --ignore-scripts
 
 FROM node:22-slim AS runner
 WORKDIR /app
