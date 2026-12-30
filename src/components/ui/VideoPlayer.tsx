@@ -79,7 +79,9 @@ export const VideoPlayer = ({ title, preview, playing, onPlay, onPause, ...props
           setStarted(true)
         }}
       >
-        {typeof preview === 'string' && <chakra.img src={preview} alt='' css={styles.thumbnail} />}
+        {typeof preview === 'string' && (
+          <chakra.img src={preview} alt='' loading='lazy' decoding='async' css={styles.thumbnail} />
+        )}
         <Icon as={ResumeIcon} css={styles.icon} />
       </chakra.button>
     )
