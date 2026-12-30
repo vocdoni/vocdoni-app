@@ -146,9 +146,9 @@ type VoterFlowProviderProps = {
 
 /**
  * The voter page's state: the facts the SDK reports, the voter's navigation and answers, and the one screen they
- * decide (`deriveVoterScreen`). Rendered inside `ElectionProvider`, the voter's
- * `ConfirmProvider`, `QuestionsFormProvider` and `CspAuthProvider`. It renders nothing until the process read exists
- * (so `checking` for a read not loaded is never drawn); the page always seeds that read from the server.
+ * decide (`deriveVoterScreen`). Rendered inside `ElectionProvider`, the voter's `ConfirmProvider`,
+ * `QuestionsFormProvider` and `CspAuthProvider`. It renders nothing until the process read exists (so `checking` for a
+ * read not loaded is never drawn); the page always seeds that read from the server.
  */
 export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterFlowProviderProps) => {
   const sdkElection = useElection()

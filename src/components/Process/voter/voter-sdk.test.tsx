@@ -159,7 +159,7 @@ const identify = async () => {
 }
 
 describe('answers owned by the flow survive the SDK form reset (audit F1)', () => {
-  it('keeps two answers when a poll changes a vote count, and again when a question status changes', async () => {
+  it('keeps two answers when a read changes a vote count, a question status or the ballot itself', async () => {
     renderVoter()
     act(() => {
       handle.current.fmethods.setValue('0', '1')
@@ -176,7 +176,7 @@ describe('answers owned by the flow survive the SDK form reset (audit F1)', () =
         process([question(1, 'ONGOING', 5), question(2)])
       )
     })
-    // Wait for the new read to reach the SDK, then past a reset and its deferred restore.
+    // Wait for the new read to reach the SDK, then past any reset.
     await waitFor(() => expect(handle.current.election.election.questions[0].results.voteCount).toBe(5))
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50))
@@ -198,6 +198,21 @@ describe('answers owned by the flow survive the SDK form reset (audit F1)', () =
     })
     expect(handle.current.fmethods.getValues()).toMatchObject({ '0': '1', '1': '0' })
     expect(screen.getByText('answers:{"0":"1","1":"0"}')).toBeInTheDocument()
+
+    // An edited title changes the ballot, so the SDK does reset its form: the restore writes the answers back.
+    const edited = { ...question(1, 'PAUSED', 5), title: { default: 'Edited' } }
+    act(() => {
+      handle.current.queryClient.setQueryData(
+        electionQueryKeys.election('p1'),
+        process([edited, question(2, 'PAUSED')])
+      )
+    })
+    await waitFor(() => expect(handle.current.election.election.questions[0].title.default).toBe('Edited'))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+    expect(handle.current.fmethods.getValues()).toMatchObject({ '0': '1', '1': '0' })
+    expect(handle.current.state.castError).toBe('boom')
   })
 })
 
