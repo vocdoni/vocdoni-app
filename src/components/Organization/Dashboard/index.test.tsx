@@ -132,16 +132,18 @@ describe('OrganizationDashboard', () => {
 
     beforeEach(() => playerProps.mockClear())
 
-    it('shows the YouTube thumbnail and loads the player only when it is clicked, then plays', () => {
+    it('shows the YouTube thumbnail and loads the player only when it is clicked, then plays', async () => {
       renderWithVideo('https://www.youtube.com/watch?v=OQRF_4-zGSk')
 
       const preview = screen.getByLabelText('How to create your first vote', { selector: 'button' })
       expect(preview.querySelector('img')).toHaveAttribute('src', 'https://i.ytimg.com/vi/OQRF_4-zGSk/hqdefault.jpg')
       expect(playerProps).not.toHaveBeenCalled()
 
-      fireEvent.click(preview)
+      await act(async () => {
+        fireEvent.click(preview)
+      })
 
-      expect(playerProps).toHaveBeenLastCalledWith(expect.objectContaining({ playing: true }))
+      await vi.waitFor(() => expect(playerProps).toHaveBeenLastCalledWith(expect.objectContaining({ playing: true })))
       expect(playerProps.mock.lastCall![0]).not.toHaveProperty('light')
 
       // Pausing in the player sticks: later renders do not tell it to play again

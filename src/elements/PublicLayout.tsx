@@ -1,16 +1,19 @@
 import { Box, Flex } from '@chakra-ui/react'
-import { PropsWithChildren, ReactNode } from 'react'
+import { lazy, PropsWithChildren, ReactNode, Suspense, useEffect, useState } from 'react'
+import { COOKIE_CONSENT_CHANGE_EVENT, getCookieConsent } from '~components/Cookies/utils'
 import AnnouncementBanner from '~components/Layout/AnnouncementBanner'
-import CrispChat from '~components/Layout/CrispChat'
 import DemoBanner from '~components/Layout/DemoBanner'
+import { ErrorBoundary } from '~components/Layout/ErrorBoundary'
 import Footer from '~components/Layout/Footer'
 import Navbar from '~components/Navbar'
 import { PageContainer } from '~components/ui/PageContainer'
 import { stripPublicLanguagePrefix } from '~i18n/public-language'
 import { Routes } from '~routes'
-import { useLanguagesEnv } from '~src/app-env'
+import { useAppEnv, useLanguagesEnv } from '~src/app-env'
 import { useFollowSystemColorMode } from '~theme/color-mode'
 import type { HeaderOrganizationLogo } from '~src/pages/shared/headerOrganizationLogo'
+
+const CrispChat = lazy(() => import('~components/Layout/CrispChat'))
 
 type PublicLayoutProps = PropsWithChildren<{
   pathname: string
@@ -48,6 +51,19 @@ const PublicLayout = ({
 }: PublicLayoutProps) => {
   // The voter has no appearance control and always follows the system.
   useFollowSystemColorMode()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const { CRISP_WEBSITE_ID: crispWebsiteId } = useAppEnv()
+  // The nickname is set on `window.$crisp`, which exists only once the chat chunk loads. crisp-sdk-web keeps an existing
+  // array as its queue, so it is created here, and only where the chat may load: never without consent.
+  useEffect(() => {
+    const ensureCrispQueue = () => {
+      if (enableChat && crispWebsiteId && getCookieConsent() === 'accepted') window.$crisp ??= []
+    }
+    ensureCrispQueue()
+    window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, ensureCrispQueue)
+    return () => window.removeEventListener(COOKIE_CONSENT_CHANGE_EVENT, ensureCrispQueue)
+  }, [enableChat, crispWebsiteId])
   const normalizedPathname = stripPublicLanguagePrefix(pathname, Object.keys(useLanguagesEnv()))
   const isOrganizationPage = normalizedPathname === '/organization' || normalizedPathname.includes('/organization/')
   const footerBg = isOrganizationPage ? 'footer.bg.muted' : 'footer.bg'
@@ -67,7 +83,14 @@ const PublicLayout = ({
           )}
         </PageContainer>
       </Box>
-      {enableChat ? <CrispChat /> : null}
+      {/* A chat chunk that fails to load must not take the page down. */}
+      {enableChat && mounted ? (
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <CrispChat />
+          </Suspense>
+        </ErrorBoundary>
+      ) : null}
       {showLimitedAnnouncementBanner && <AnnouncementBanner limited />}
       <PageContainer asChild>
         <Flex

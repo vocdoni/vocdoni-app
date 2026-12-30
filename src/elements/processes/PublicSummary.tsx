@@ -1,6 +1,7 @@
 import type { Organization, VotingProcessResponse } from '@vocdoni/api-types'
 import { ElectionProvider, OrganizationProvider } from '@vocdoni/react-components'
 import LegalNotice, { StaticLegalNotice } from '~components/Layout/LegalNotice'
+// Static on purpose: the server renders with renderToString, which sends only a lazy boundary's fallback.
 import ArchiveProcessView from '~components/Process/Archive/View'
 import { ProcessSummary as ProcessSummaryComponent } from '~components/Process/Summary'
 import { PrefetchedStaleTime } from '~constants'
