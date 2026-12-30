@@ -15,21 +15,22 @@ import {
   IconButton,
   Image,
   Text,
-  chakra,
+  VisuallyHidden,
   useSlotRecipe,
 } from '@chakra-ui/react'
 import { useMutation } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { DropzoneInputProps, DropzoneRootProps, FileRejection, useDropzone } from 'react-dropzone'
 import { SetValueConfig, useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { DeleteIcon, EditIcon, UploadIcon } from '~theme/icons'
+import { DeleteIcon, ReplaceImageIcon, RetryIcon, UploadIcon, WarningIcon } from '~theme/icons'
 import { ApiEndpoints } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
 import { useToast } from '~components/Toast'
 import { InlineLoader } from '~components/ui/Loader'
+import { Tooltip } from '~components/ui/Tooltip'
 import { chakraProps } from '~utils/chakraProps'
-import { dropRejectionMessage, useLatestDrop } from './dropzone'
+import { dropRejectionMessage, isTooManyFiles, useLatestDrop } from './dropzone'
 
 export type UploaderProps = {
   getRootProps: <T extends DropzoneRootProps>(props?: T) => T
@@ -73,6 +74,8 @@ type ImageDropUploadOptions = {
   setValueOptions?: SetValueConfig
 }
 
+type DropProblem = 'type' | 'several' | 'failed'
+
 // Shared drop handling for the image dropzones: explains rejected drops, uploads the accepted image and stores its
 // URL in the `name` form field.
 // Drop and upload problems are kept as local state, not form errors: these fields are never registered, so the
@@ -90,6 +93,9 @@ const useImageDropUpload = ({
   const { setValue } = useFormContext()
   const { mutateAsync: uploadFile } = useUploadFile()
   const [error, setError] = useState<string>()
+  // The same outcome by kind, for a caller with its own words, and the file to try again with
+  const [problem, setProblem] = useState<DropProblem>()
+  const lastFile = useRef<File>(null)
 
   // A slow upload from an earlier drop can't overwrite the outcome of a newer one, and once unmounted (e.g. the
   // option was removed) a pending upload has no field left to write to. `isPending` only reflects the latest drop, so
@@ -112,7 +118,9 @@ const useImageDropUpload = ({
     )
     const drop = start(!rejected)
     setError(rejected)
+    setProblem(rejected ? (isTooManyFiles(files, rejections) ? 'several' : 'type') : undefined)
     if (rejected) return
+    lastFile.current = files[0]
     try {
       const url = await uploadFile(files[0])
       if (!isLatest(drop)) return
@@ -124,6 +132,7 @@ const useImageDropUpload = ({
       const errorMessage =
         e instanceof Error ? e.message : t('uploader.upload_failed', { defaultValue: 'Upload failed' })
       setError(errorMessage)
+      setProblem('failed')
       if (failureTitle) {
         toast({ title: failureTitle, description: errorMessage, type: 'error', duration: 3000, isClosable: true })
       }
@@ -138,7 +147,9 @@ const useImageDropUpload = ({
     accept: imageAccept,
   })
 
-  return { ...dropzone, error, isPending }
+  const retry = () => void (lastFile.current && onUpload([lastFile.current]))
+
+  return { ...dropzone, error, problem, retry, isPending }
 }
 
 export const AvatarUploader = (props: FormControlProps) => {
@@ -294,43 +305,95 @@ export const ImageUploader = ({ name, borderTopRadius, w = 'full', h = '[150px]'
 
 type ImageSwapProps = {
   name: string
-  /** The button's accessible name: it shows only the image. */
+  /** The button's accessible name: it shows only an icon. */
   label: string
   changed?: boolean
-  /** Why the last file was refused, for the caller to show: the button has no room for it. */
-  onError: (message?: string) => void
+  /** What to say under the image, after a problem with the last file. */
+  children?: ReactNode
 }
 
-/** An image that can be replaced, never removed: a thumbnail button that opens the file dialog, or takes a drop. */
-export const ImageSwap = ({ name, label, changed, onError }: ImageSwapProps) => {
+/** A cut narrower than this is stretched on the voter's screen. */
+const SHARP_WIDTH = 400
+
+/** An option's image as voters see it, which can be replaced, never removed: a click or a drop on it, or its button. */
+export const ImageSwap = ({ name, label, changed, children }: ImageSwapProps) => {
   const { t } = useTranslation()
   const { control } = useFormContext()
-  const styles = useSlotRecipe({ key: 'ballotEdit' })()
-  const { getRootProps, getInputProps, isPending, error } = useImageDropUpload({
+  const styles = useSlotRecipe({ key: 'questionSheet' })({ layout: 'grid' })
+  const { getRootProps, getInputProps, isDragActive, isPending, problem, retry } = useImageDropUpload({
     name,
     logPrefix: 'Error uploading image:',
     setValueOptions: { shouldDirty: true },
   })
   const value = useWatch({ control, name })
-  useEffect(() => onError(error), [error, onError])
+  const [small, setSmall] = useState<string>()
+  const messages: Record<DropProblem, string> = {
+    type: t('image_upload.error.type', { defaultValue: 'Only JPG or PNG images are accepted.' }),
+    several: t('uploader.error.too_many_files', { defaultValue: 'Upload one file at a time.' }),
+    failed: t('image_upload.error.replace_failed', { defaultValue: 'The new image could not be uploaded.' }),
+  }
+  const kept = t('image_upload.error.kept', { defaultValue: 'The previous one is kept.' })
+  const isSmall = changed && small === value
 
   return (
-    // The button inside is the only tab stop; the root still opens the file dialog on click
-    <Box {...chakraProps(getRootProps({ tabIndex: -1 }))} css={styles.picker}>
-      <input {...getInputProps()} />
-      <chakra.button type='button' css={styles.pick} aria-label={label} title={label} aria-invalid={!!error}>
-        {isPending ? (
-          <chakra.span css={styles.thumb}>
-            <InlineLoader />
-          </chakra.span>
-        ) : (
-          <Image src={value} alt='' css={styles.thumb} data-changed={changed || undefined} />
+    <>
+      {/* The button inside is the only tab stop; the root still opens the file dialog on click */}
+      <Box {...chakraProps(getRootProps({ tabIndex: -1 }))} css={styles.media}>
+        <input {...getInputProps()} />
+        <Image
+          src={value}
+          alt=''
+          css={styles.image}
+          onLoad={({ currentTarget: { naturalWidth: width, naturalHeight: height } }) =>
+            setSmall(Math.min(width, (height * 4) / 3) < SHARP_WIDTH ? value : undefined)
+          }
+        />
+        {(isDragActive || isPending) && (
+          <Box css={styles.scrim}>
+            {isDragActive ? (
+              t('image_upload.drop_replace', { defaultValue: 'Drop it here to replace it' })
+            ) : (
+              <InlineLoader color='scrim.fg' />
+            )}
+          </Box>
         )}
-        <chakra.span css={styles.pen} aria-hidden>
-          <EditIcon />
-        </chakra.span>
-      </chakra.button>
-    </Box>
+        <VisuallyHidden role='status'>
+          {isPending && t('image_upload.uploading', { defaultValue: 'Uploading the image' })}
+        </VisuallyHidden>
+        {!isPending && (
+          <Box css={styles.tools}>
+            <Tooltip content={t('votes.edit_content.change_image', { defaultValue: 'Change the image' })}>
+              <IconButton variant='over-media' aria-label={label} css={styles.tool}>
+                <ReplaceImageIcon />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        )}
+      </Box>
+      {(problem || children || isSmall) && (
+        <Box css={styles.notes}>
+          {problem && (
+            <Box role='alert' css={styles.note} data-tone='error'>
+              <WarningIcon aria-hidden />
+              {`${messages[problem]} ${kept}`}
+            </Box>
+          )}
+          {problem === 'failed' && (
+            <Button size='xs' variant='outline' css={styles.retry} onClick={retry}>
+              <RetryIcon />
+              {t('image_upload.retry', { defaultValue: 'Try again' })}
+            </Button>
+          )}
+          {children}
+          {isSmall && !problem && (
+            <Box css={styles.note} data-tone='warning'>
+              <WarningIcon aria-hidden />
+              {t('image_upload.small', { defaultValue: 'Small image. It may look blurred.' })}
+            </Box>
+          )}
+        </Box>
+      )}
+    </>
   )
 }
 

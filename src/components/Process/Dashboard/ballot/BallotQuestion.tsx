@@ -4,7 +4,6 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Markdown } from '~components/ui/Markdown'
 import { useVoteText } from '~i18n/use-vote-text'
-import { LockIcon } from '~theme/icons'
 import { visibleChoices } from '~utils/question-tally'
 import { questionRule } from './question-rule'
 
@@ -13,8 +12,6 @@ type BallotQuestionProps = {
   index: number
   /** Title and options alone, no mark, note or tag: the fallback when the rule cannot be drawn. */
   plain?: boolean
-  /** Closed while the rest of the ballot is being edited: says why it has no fields. */
-  locked?: boolean
 }
 
 const imageOf = (choice: VotingProcessQuestion['choices'][number]) => {
@@ -26,7 +23,7 @@ const imageOf = (choice: VotingProcessQuestion['choices'][number]) => {
  * One question as voters will read it: number, title, its text, how it is answered (a sentence and a tag) and each option
  * with the empty mark the voter will fill, its image and its description.
  */
-export const BallotQuestion = ({ question, index, plain = false, locked = false }: BallotQuestionProps) => {
+export const BallotQuestion = ({ question, index, plain = false }: BallotQuestionProps) => {
   const { t } = useTranslation()
   const { text } = useVoteText()
   const rule = useMemo(() => (plain ? null : questionRule(t, question)), [plain, t, question])
@@ -46,12 +43,6 @@ export const BallotQuestion = ({ question, index, plain = false, locked = false 
           </Box>
         )}
         {rule && <chakra.p css={styles.note}>{rule.note}</chakra.p>}
-        {locked && (
-          <chakra.p css={styles.lock}>
-            <LockIcon aria-hidden />
-            {t('votes.edit_content.locked_question', { defaultValue: 'Question closed. It can no longer be changed.' })}
-          </chakra.p>
-        )}
         {rule && (
           <Tag.Root variant='kind' size='md' css={styles.tag}>
             <Tag.Label>{rule.tag}</Tag.Label>

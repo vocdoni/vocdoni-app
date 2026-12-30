@@ -1,170 +1,167 @@
-import { Box, Card, chakra, Flex, Link, Text, useSlotRecipe } from '@chakra-ui/react'
+import { Box, chakra, useSlotRecipe } from '@chakra-ui/react'
 import type { VotingProcessQuestion } from '@vocdoni/api-types'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { ImageSwap } from '~components/Layout/Uploader'
+import { QuestionOpen, QuestionOption, QuestionOptions } from '~components/Process/QuestionSheet'
 import { useVoteText } from '~i18n/use-vote-text'
+import { AddIcon } from '~theme/icons'
 import { visibleChoices } from '~utils/question-tally'
 import { useFieldLabel } from './ballot-edit-labels'
 import { BallotTextField, UndoLink } from './BallotTextField'
-import { DEFAULT_LANG, type ContentForm } from './content-form'
+import { DEFAULT_LANG, sameChoice, type ContentForm } from './content-form'
 import { questionRule } from './question-rule'
 
 type EditOptionProps = {
   question: number
   choice: number
   lang: string
+  layout: 'list' | 'grid'
   initial: ContentForm['questions'][number]['choices'][number]
-  mark?: { styles: object; text: string | null }
+  mark?: ReactNode
 }
 
-const EditOption = ({ question, choice, lang, initial, mark }: EditOptionProps) => {
+const EditOption = ({ question, choice, lang, layout, initial, mark }: EditOptionProps) => {
   const { t } = useTranslation()
   const label = useFieldLabel()
-  const styles = useSlotRecipe({ key: 'ballotEdit' })()
+  const styles = useSlotRecipe({ key: 'questionSheet' })()
   const { control } = useFormContext<ContentForm>()
   const at = `questions.${question}.choices.${choice}` as const
   const where = { question: question + 1, choice: choice + 1 }
-  const image = useWatch({ control, name: `${at}.image` })
-  const newImage = image !== initial.image
-  const [imageError, setImageError] = useState<string>()
-  const description = useWatch({ control, name: `${at}.description` })
-  const [adding, setAdding] = useState(false)
-  const addDescription = t('votes.edit_content.add_description', { defaultValue: 'Add a description' })
+  const current = useWatch({ control, name: at })
+  const newImage = current.image !== initial.image
   return (
-    <chakra.li css={styles.option}>
-      {mark && (
-        <Box css={styles.lead} data-with-image={initial.image ? true : undefined} aria-hidden>
-          <chakra.span css={mark.styles}>{mark.text}</chakra.span>
-        </Box>
-      )}
-      {/* An image can be replaced, not added or removed. */}
-      {initial.image && (
-        <ImageSwap
-          name={`${at}.image`}
-          label={`${t('votes.edit_content.change_image', { defaultValue: 'Change the image' })}: ${label({
-            field: 'choiceTitle',
-            ...where,
-          })}`}
-          changed={newImage}
-          onError={setImageError}
-        />
-      )}
-      <Box css={styles.fields}>
-        <BallotTextField
-          key={lang}
-          path={`${at}.title.${lang}`}
-          label={label({ field: 'choiceTitle', ...where })}
-          initial={initial.title[lang] ?? ''}
-          look='option'
-          required={lang === DEFAULT_LANG}
-        />
-        {initial.description || description || adding ? (
-          <BallotTextField
-            path={`${at}.description`}
-            label={label({ field: 'choiceDescription', ...where })}
-            caption={t('votes.edit_content.label.description', { defaultValue: 'Description' })}
-            initial={initial.description}
-            look='quiet'
-            autoFocus={adding}
-            multiline
-          />
-        ) : (
-          <Link asChild variant='row-action' fontSize='sm' alignSelf='start'>
-            <button
-              type='button'
-              aria-label={`${addDescription}: ${label({ field: 'choiceTitle', ...where })}`}
-              onClick={() => setAdding(true)}
-            >
-              {addDescription}
-            </button>
-          </Link>
-        )}
-        {imageError && (
-          <Text role='alert' textStyle='body-sm' color='fg.error'>
-            {imageError}
-          </Text>
-        )}
-        {newImage && (
-          <Flex align='center' gap='3' pos='relative'>
-            <Text textStyle='body-sm' color='fg.subtle'>
-              {t('votes.edit_content.image_after', { defaultValue: 'New image' })}
-            </Text>
-            <UndoLink
-              path={`${at}.image`}
-              initial={initial.image}
-              label={label({ field: 'choiceImage', ...where })}
-              inline
-            />
-          </Flex>
-        )}
-      </Box>
-    </chakra.li>
+    <QuestionOption
+      layout={layout}
+      mark={mark}
+      changed={!sameChoice(initial, current)}
+      picture={
+        // An image can be replaced, not added or removed.
+        initial.image ? (
+          <ImageSwap
+            name={`${at}.image`}
+            label={`${t('votes.edit_content.change_image', { defaultValue: 'Change the image' })}: ${label({
+              field: 'choiceTitle',
+              ...where,
+            })}`}
+            changed={newImage}
+          >
+            {newImage && (
+              <Box css={styles.note}>
+                {t('votes.edit_content.image_after', { defaultValue: 'New image' })}
+                <UndoLink
+                  path={`${at}.image`}
+                  initial={initial.image}
+                  label={label({ field: 'choiceImage', ...where })}
+                  at='flow'
+                />
+              </Box>
+            )}
+          </ImageSwap>
+        ) : undefined
+      }
+    >
+      <BallotTextField
+        key={lang}
+        path={`${at}.title.${lang}`}
+        label={label({ field: 'choiceTitle', ...where })}
+        initial={initial.title[lang] ?? ''}
+        look='option'
+        stacked={layout === 'grid'}
+        required={lang === DEFAULT_LANG}
+      />
+      <BallotTextField
+        path={`${at}.description`}
+        label={label({ field: 'choiceDescription', ...where })}
+        caption={t('votes.edit_content.label.description', { defaultValue: 'Description' })}
+        initial={initial.description}
+        look='description'
+        stacked={layout === 'grid'}
+        multiline
+      />
+    </QuestionOption>
   )
 }
 
 type BallotEditQuestionProps = {
   index: number
+  total: number
   lang: string
   initial: ContentForm['questions'][number]
   question: VotingProcessQuestion
+  /** Whether it was opened by hand, so the focus follows. */
+  focus?: boolean
 }
 
 /**
- * One question of the ballot with its texts as fields, each where its text sits: the title and its description, and
- * the options after their mark. The blank vote's label is the voting's own, so it stays as text.
+ * The open question of the ballot, its texts typed where voters read them. The blank vote's label is the voting's own,
+ * so it stays as text.
  */
-export const BallotEditQuestion = ({ index, lang, initial, question }: BallotEditQuestionProps) => {
+export const BallotEditQuestion = ({ index, total, lang, initial, question, focus }: BallotEditQuestionProps) => {
   const { t } = useTranslation()
   const { text } = useVoteText()
   const label = useFieldLabel()
+  const { control } = useFormContext<ContentForm>()
   const rule = useMemo(() => questionRule(t, question), [t, question])
-  const styles = useSlotRecipe({ key: 'ballotEdit' })()
+  const styles = useSlotRecipe({ key: 'questionSheet' })()
   const paper = useSlotRecipe({ key: 'ballotPaper' })({ kind: rule?.mark })
   const number = index + 1
   const at = `questions.${index}` as const
-  const mark = rule ? { styles: paper.mark, text: rule.mark === 'points' ? '0' : null } : undefined
+  const context = useWatch({ control, name: `${at}.description.${lang}` })
+  const [adding, setAdding] = useState(false)
+  const layout = initial.choices.some((choice) => choice.image) ? 'grid' : 'list'
+  const mark = rule && <chakra.span css={paper.mark}>{rule.mark === 'points' ? 0 : null}</chakra.span>
   const blank = visibleChoices(question.choices).find((choice) => choice.blank)
   return (
-    <Card.Root as='li' variant='frame' overflow='hidden'>
-      <Box css={styles.head}>
-        <chakra.span css={{ ...paper.number, ...styles.number }}>{number}</chakra.span>
-        <Box css={styles.fields}>
-          <BallotTextField
-            key={`title.${lang}`}
-            path={`${at}.title.${lang}`}
-            label={label({ field: 'questionTitle', question: number })}
-            initial={initial.title[lang] ?? ''}
-            look='title'
-            required={lang === DEFAULT_LANG}
-          />
-          <BallotTextField
-            key={`description.${lang}`}
-            path={`${at}.description.${lang}`}
-            label={label({ field: 'questionDescription', question: number })}
-            caption={t('votes.edit_content.label.optional_description', { defaultValue: 'Description (optional)' })}
-            initial={initial.description[lang] ?? ''}
-            look='quiet'
-            multiline
-          />
-        </Box>
-      </Box>
-      <chakra.ul
-        aria-label={t('votes.ballot.options_label', { defaultValue: 'Options of question {{number}}', number })}
+    <QuestionOpen number={number} total={total} focus={focus}>
+      <BallotTextField
+        key={`title.${lang}`}
+        path={`${at}.title.${lang}`}
+        label={label({ field: 'questionTitle', question: number })}
+        initial={initial.title[lang] ?? ''}
+        look='question'
+        required={lang === DEFAULT_LANG}
+      />
+      {initial.description[lang] || context || adding ? (
+        <BallotTextField
+          key={`description.${lang}`}
+          path={`${at}.description.${lang}`}
+          label={label({ field: 'questionDescription', question: number })}
+          initial={initial.description[lang] ?? ''}
+          look='context'
+          autoFocus={adding}
+          multiline
+        />
+      ) : (
+        <chakra.button type='button' css={styles.add} onClick={() => setAdding(true)}>
+          <AddIcon aria-hidden />
+          {t('votes.edit_content.add_context', { defaultValue: 'Add context for voters' })}
+        </chakra.button>
+      )}
+      <QuestionOptions
+        layout={layout}
+        label={t('votes.ballot.options_label', { defaultValue: 'Options of question {{number}}', number })}
       >
         {initial.choices.map((choice, position) =>
           question.choices[position]?.blank ? null : (
-            <EditOption key={position} question={index} choice={position} lang={lang} initial={choice} mark={mark} />
+            <EditOption
+              key={position}
+              question={index}
+              choice={position}
+              lang={lang}
+              layout={layout}
+              initial={choice}
+              mark={mark}
+            />
           )
         )}
         {blank && (
-          <chakra.li css={paper.option}>
-            {rule && <chakra.span aria-hidden css={paper.mark} />}
-            <span>{text(blank.title)}</span>
-          </chakra.li>
+          <QuestionOption layout={layout} mark={mark && <chakra.span css={paper.mark} />} locked>
+            {text(blank.title)}
+          </QuestionOption>
         )}
-      </chakra.ul>
-    </Card.Root>
+      </QuestionOptions>
+    </QuestionOpen>
   )
 }

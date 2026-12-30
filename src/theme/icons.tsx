@@ -38,6 +38,7 @@ import {
   LuHeadset,
   LuHouse,
   LuIdCard,
+  LuImageUp,
   LuInfo,
   LuItalic,
   LuKeyRound,
@@ -60,6 +61,7 @@ import {
   LuRefreshCw,
   LuRocket,
   LuRotateCcw,
+  LuRotateCw,
   LuScanEye,
   LuSearch,
   LuSend,
@@ -108,8 +110,10 @@ export const LogoutIcon = LuLogOut
 export const MoreIcon = LuEllipsis
 export const PauseIcon = LuPause
 export const RefreshIcon = LuRefreshCw
+export const ReplaceImageIcon = LuImageUp
 export const ResetIcon = LuRotateCcw
 export const ResumeIcon = LuCirclePlay
+export const RetryIcon = LuRotateCw
 export const SearchIcon = LuSearch
 export const SendIcon = LuSend
 export const StopIcon = LuCircleStop

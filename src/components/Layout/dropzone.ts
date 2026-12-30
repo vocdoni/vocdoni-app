@@ -4,7 +4,7 @@ import { ErrorCode, FileRejection } from 'react-dropzone'
 
 // react-dropzone only flags too-many-files when several files are accepted, so a supported file dropped alongside an
 // unsupported one also counts as too many. Only holds for `multiple: false` dropzones
-const isTooManyFiles = (accepted: File[], rejections: FileRejection[]) =>
+export const isTooManyFiles = (accepted: File[], rejections: FileRejection[]) =>
   accepted.length > 0 || rejections.some(({ errors }) => errors.some(({ code }) => code === ErrorCode.TooManyFiles))
 
 // react-dropzone calls onDrop even when every file was rejected, so explain why instead of silently doing nothing.

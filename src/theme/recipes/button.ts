@@ -81,6 +81,15 @@ const outline = defineStyle({
   _disabled: { '&[data-loading]': { opacity: '[1]', cursor: '[progress]' } },
 })
 
+// The secondary over a picture: its own fill is see-through in dark, so the panel takes its place, under the hover tint
+// too.
+const overMedia = defineStyle({
+  ...outline,
+  bg: 'bg.panel',
+  _hover: { bg: 'bg.panel', bgImage: PANEL_HOVER },
+  _expanded: { bg: 'bg.panel', bgImage: PANEL_HOVER },
+})
+
 // The boards' `.btn.off`: an action that exists but is not available now. Set `aria-disabled` with it, not `disabled`,
 // so it stays focusable and its reason reaches a screen reader. Sunken fill, no ring, no hover; deeper from `lg`.
 const off = defineStyle({
@@ -488,6 +497,7 @@ export const Button = defineRecipe({
       disclosure,
       quiet,
       danger,
+      'over-media': overMedia,
       floating,
       whatsapp,
       'lang-tag': langTag,

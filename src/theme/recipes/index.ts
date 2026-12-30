@@ -5,6 +5,7 @@ import { Badge, Code } from './badge'
 import { BallotDescription } from './ballotDescription'
 import { BallotEdit } from './ballotEdit'
 import { BallotPaper } from './ballotPaper'
+import { QuestionSheet } from './questionSheet'
 import { Button } from './button'
 import { Card } from './card'
 import { ChromeBar } from './chrome'
@@ -98,6 +99,7 @@ export const slotRecipes: Record<string, SlotRecipeDefinition> = {
   avatar: Avatar,
   ballotEdit: BallotEdit,
   ballotPaper: BallotPaper,
+  questionSheet: QuestionSheet,
   card: Card,
   censusRuler: CensusRuler,
   checkbox,

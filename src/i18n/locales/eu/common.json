@@ -471,6 +471,17 @@
       "btn_watch": "Antolatu dei bat"
     }
   },
+  "image_upload": {
+    "drop_replace": "Jaregin hemen ordezkatzeko",
+    "error": {
+      "kept": "Aurreko irudia mantentzen da.",
+      "replace_failed": "Ezin izan da irudi berria igo.",
+      "type": "JPG edo PNG irudiak bakarrik onartzen dira."
+    },
+    "retry": "Saiatu berriro",
+    "small": "Irudi txikia. Baliteke lauso ikustea.",
+    "uploading": "Irudia igotzen"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Ekintzak",
@@ -2593,7 +2604,7 @@
         "title": "Testu-aldaketak",
         "when": "{{date, datetime}}"
       },
-      "intro": "Sarrerako testua",
+      "intro": "Bozketaren deskribapena",
       "label": {
         "mode": "Nola bozkatzen diren"
       },
@@ -2702,7 +2713,7 @@
       "title": "Deskargatu emaitzak"
     },
     "edit_content": {
-      "add_description": "Gehitu deskribapen bat",
+      "add_context": "Gehitu testuingurua boto-emaileentzat",
       "after": "Orain",
       "bar": {
         "count_one": "Testu {{count, number}} aldatuta",
@@ -2715,6 +2726,7 @@
         "title": "Aldaketak"
       },
       "close": "Itxi edizioa",
+      "description_placeholder": "Azaldu zer bozkatzen den eta zer jakin behar den botoa eman aurretik",
       "discard": "Baztertu aldaketak",
       "discard_dialog": {
         "confirm_one": "Baztertu",
@@ -2748,8 +2760,8 @@
         "choice_description": "{{question}}. galdera · {{choice}}. aukera · deskribapena",
         "choice_image": "{{question}}. galdera · {{choice}}. aukera · irudia",
         "choice_title": "{{question}}. galdera · {{choice}}. aukera",
-        "description": "Sarrera-testua",
-        "question_description": "{{question}}. galdera · deskribapena",
+        "description": "Bozketaren deskribapena",
+        "question_description": "{{question}}. galdera · testuingurua",
         "question_title": "{{question}}. galdera · izenburua",
         "stream_uri": "Zuzeneko bideoa",
         "title": "Bozketaren izenburua"
@@ -2757,13 +2769,15 @@
       "image_after": "Irudi berria",
       "keep_editing": "Jarraitu editatzen",
       "label": {
-        "description": "Deskribapena",
-        "optional_description": "Deskribapena (aukerakoa)"
+        "description": "Deskribapena"
       },
       "lang_default": "Hizkuntza nagusia",
       "lang_switch": "Testuen hizkuntza",
       "locked_question": "Galdera itxita. Ezin da gehiago aldatu.",
       "note": "Testuak alda ditzakezu. Ezin da galderarik edo aukerarik gehitu edo kendu.",
+      "optional": "(aukerakoa)",
+      "question_changes_one": "Aldaketa {{count, number}}",
+      "question_changes_other": "{{count, number}} aldaketa",
       "required": "Testu bat behar da.",
       "retry": "Saiatu berriro",
       "review": "Berrikusi eta gorde",
@@ -3006,6 +3020,10 @@
         "pause": "Ezin izan da bozketa pausatu",
         "resume": "Ezin izan zaio bozketari berrekin"
       }
+    },
+    "question_sheet": {
+      "pick_one": "Bat aukeratzen da",
+      "place": "{{number}}. galdera, {{total}} guztira"
     },
     "question_state": {
       "canceled": "Baliogabetua",

@@ -1,31 +1,32 @@
 import { defineSlotRecipe } from '@chakra-ui/react'
 import { quiet } from './ballotPaper'
 
-// One line of a field, so what sits beside a field (its number, its mark, its undo) lines up with its first line.
+// One line of a field, so its undo lines up with its first line.
 const line = { base: 'control.touch', md: 'control.tablet', lg: 'control.md' } as const
+// The link grows to a touch target step by step, so a smaller one has to be said at each step.
+const undoSmall = {
+  minH: { base: '0', md: '0' },
+  fontSize: { base: 'md', lg: 'sm' },
+  fontWeight: 'medium-plus',
+} as const
 
-// The organiser's ballot while its texts are edited (Papereta, boards V4VoteEdit and M4VoteEdit): the same cards as
-// `ballotPaper` with a field in place of each text, the list of changes beside them, the page's bottom bar and the rows
-// of the review dialog. The number, the marks and the small labels are `ballotPaper`'s.
+// The organiser's ballot while its texts are edited (Papereta, boards V4VoteEdit and M4VoteEdit): the
+// fields and their undo, the list of changes beside them, the page's bottom bar and the rows of the review dialog. The
+// questions are `questionSheet`'s.
 export const BallotEdit = defineSlotRecipe({
   slots: [
     'band',
     'page',
     'texts',
     'field',
-    'titleField',
-    'optionField',
-    'quietField',
+    'headingField',
+    'boxedField',
+    'inlineField',
     'undo',
-    'head',
-    'number',
-    'fields',
-    'option',
-    'lead',
-    'picker',
-    'pick',
+    'undoText',
+    'undoFlow',
+    'label',
     'thumb',
-    'pen',
     'aside',
     'rows',
     'row',
@@ -67,6 +68,7 @@ export const BallotEdit = defineSlotRecipe({
       pt: { base: '3.5', md: '4' },
       pb: { base: '4', md: '4.5' },
     },
+    label: { fontSize: { base: 'md', lg: 'sm' }, lineHeight: 'moderate', fontWeight: 'medium', color: 'fg.muted' },
     // A field and its undo, which sits inside it at the end of the first line. The room fits the longest "Undo".
     field: {
       position: 'relative',
@@ -82,9 +84,16 @@ export const BallotEdit = defineSlotRecipe({
         _highContrast: { borderInlineStartWidth: 'thick' },
       },
     },
-    titleField: { fontSize: 'lg', fontWeight: 'semibold', letterSpacing: 'heading.item' },
-    optionField: { fontSize: { base: 'lg', md: 'md' } },
-    quietField: { fontSize: { base: 'lg', md: 'md', lg: 'sm' }, color: 'fg.muted' },
+    headingField: { fontSize: 'lg', fontWeight: 'semibold', letterSpacing: 'heading.item' },
+    boxedField: { fontSize: { base: 'lg', md: 'md' } },
+    // A text typed in its place, with no box: only its undo tells that it changed (its option carries the stripe).
+    inlineField: {
+      position: 'relative',
+      w: 'full',
+      minW: '0',
+      '& textarea': { display: 'block' },
+      '&[data-changed]:not([data-stacked]) textarea': { pe: '20' },
+    },
     undo: {
       position: 'absolute',
       top: '0',
@@ -92,77 +101,16 @@ export const BallotEdit = defineSlotRecipe({
       h: line,
       fontSize: { base: 'md', lg: 'sm' },
     },
-    head: {
-      display: 'grid',
-      gridTemplateColumns: '[{sizes.6} minmax(0, 1fr)]',
-      columnGap: '2',
-      pt: { base: '3', md: '4' },
-      pb: { base: '3.5', md: 'paper' },
-      px: { base: '4', md: 'card' },
-    },
-    number: { display: 'flex', alignItems: 'center', h: line },
-    fields: { flex: '1', minW: '0', display: 'flex', flexDirection: 'column', gap: '3' },
-    // From `md` the options line up with the title, as on the ballot; on a phone the mark takes the card's edge, so the
-    // fields keep their width.
-    option: {
-      display: 'flex',
-      alignItems: 'flex-start',
-      gap: '3',
-      ps: { base: '4', md: '[calc({spacing.card} + {spacing.6} + {spacing.2})]' },
-      pe: { base: '4', md: 'card' },
-      py: '2.5',
-      borderTopWidth: 'hairline',
-      borderColor: 'border.muted',
-    },
-    lead: {
-      flexShrink: '0',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      w: { base: '9', md: 'auto' },
-      h: line,
-      // An image takes the mark's place on a phone.
-      '&[data-with-image]': { display: { base: 'none', md: 'flex' } },
-    },
-    picker: { flexShrink: '0' },
-    // The option's image as a button that replaces it: 36px, in a touch target below `lg`.
-    pick: {
-      position: 'relative',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      boxSize: { base: 'control.touch', md: 'control.tablet', lg: '9' },
-      borderRadius: 'md',
-      cursor: 'button',
-      focusVisibleRing: 'outside',
-      focusRingColor: 'colorPalette.focusRing',
-    },
-    // Shown whole, never cropped: it may be a logo or a poster.
+    // The same on a text with no box, and in the flow of a narrow card, both as tall as their line.
+    undoText: { ...undoSmall, position: 'absolute', top: '0', insetEnd: '0', h: '[1lh]' },
+    undoFlow: undoSmall,
+    // An option's image in the review: whole, as either version may be a logo or a poster.
     thumb: {
-      flexShrink: '0',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
       boxSize: '9',
       objectFit: 'contain',
       borderRadius: 'md',
       bg: 'bg.muted',
       boxShadow: 'shadow.ring',
-      '&[data-changed]': { boxShadow: '[0 0 0 {borderWidths.thick} {colors.accent.line}]' },
-    },
-    pen: {
-      position: 'absolute',
-      insetEnd: { base: '-0.5', lg: '-1' },
-      bottom: { base: '-0.5', lg: '-1' },
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      boxSize: '4.5',
-      borderRadius: 'full',
-      bg: 'surface.card',
-      color: 'fg.muted',
-      boxShadow: 'shadow.control',
-      _icon: { boxSize: '2.5' },
     },
     // The changes stay in sight beside a long ballot. Below `xl` there is no side column: the bar's count says it.
     aside: { position: 'sticky', top: '4', hideBelow: 'xl' },

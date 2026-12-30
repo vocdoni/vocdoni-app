@@ -1,13 +1,14 @@
 import { Box, Button, Card, chakra, Flex, Grid, Image, Stack, Text, useSlotRecipe } from '@chakra-ui/react'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
-import { useContext, useEffect, useId, useMemo, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { FormProvider, useForm, useWatch, type Path } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useBlocker } from 'react-router'
+import { QuestionFold } from '~components/Process/QuestionSheet'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { DashboardLayoutContext } from '~elements/DashboardLayoutContext'
 import { questionContentEditable, type ProcessMetadata } from '~queries/process-metadata'
-import { InfoIcon } from '~theme/icons'
+import { InfoIcon, LockIcon } from '~theme/icons'
 import { quantity } from '~utils/numbers'
 import { useLeaveGuard } from '~utils/use-leave-guard'
 import { SummaryCardHeader } from '../summary/SummaryCardHeader'
@@ -15,7 +16,6 @@ import { SUMMARY_COLUMNS } from '../summary/SummaryHero'
 import { useChangeLabel, useFieldLabel, useLanguageName } from './ballot-edit-labels'
 import { BallotEditQuestion } from './BallotEditQuestion'
 import { BallotNotice } from './BallotNotice'
-import { BallotQuestion } from './BallotQuestion'
 import { BallotTextField } from './BallotTextField'
 import {
   contentChanges,
@@ -27,6 +27,7 @@ import {
   type ContentChange,
   type ContentForm,
 } from './content-form'
+import { questionRule } from './question-rule'
 
 type LanguageSwitchProps = { langs: string[]; lang: string; onChange: (lang: string) => void }
 
@@ -251,9 +252,60 @@ type BallotEditProps = {
   onChangeCount?: (count: number) => void
 }
 
+type FoldedQuestionProps = {
+  index: number
+  title: string
+  question: VotingProcessResponse['questions'][number]
+  changes: ContentChange[]
+  /** Closed: it keeps its texts, so it does not open. */
+  locked: boolean
+  onOpen: () => void
+}
+
+/** A question whose texts are not in sight: how it is answered or, first, what the organiser has to know of it. */
+const FoldedQuestion = ({ index, title, question, changes, locked, onOpen }: FoldedQuestionProps) => {
+  const { t } = useTranslation()
+  if (locked)
+    return (
+      <QuestionFold
+        number={index + 1}
+        title={title}
+        note={
+          <>
+            <LockIcon aria-hidden />
+            {t('votes.edit_content.locked_question', { defaultValue: 'Question closed. It can no longer be changed.' })}
+          </>
+        }
+      />
+    )
+  const incomplete = changes.some(isMissingTitle)
+  const rule = questionRule(t, question)
+  const note = incomplete
+    ? t('votes.edit_content.required', { defaultValue: 'A text is needed.' })
+    : changes.length
+      ? t('votes.edit_content.question_changes', {
+          defaultValue_one: '{{count, number}} change',
+          defaultValue_other: '{{count, number}} changes',
+          count: changes.length,
+        })
+      : rule?.mark === 'one'
+        ? t('votes.question_sheet.pick_one', { defaultValue: 'Pick one' })
+        : rule?.tag
+  return (
+    <QuestionFold
+      number={index + 1}
+      title={title}
+      note={note}
+      tone={incomplete ? 'error' : changes.length ? 'changed' : undefined}
+      onOpen={onOpen}
+    />
+  )
+}
+
 /**
- * Papereta in edit mode (boards V4VoteEdit and M4VoteEdit): each text is a field where it was, the changes beside them,
- * and a bar to discard them or review and save. Questions and options are fixed; closed questions keep their texts.
+ * Papereta in edit mode (boards V4VoteEdit and M4VoteEdit, with the questions of V4CreatePlay): the vote's texts, then
+ * its questions, one open at a time; the changes beside them, and a bar to discard them or review and save. Questions
+ * and options are fixed.
  */
 export const BallotEdit = ({
   election,
@@ -272,15 +324,18 @@ export const BallotEdit = ({
   const multilingual = langs.length > 1
   const [lang, setLang] = useState(DEFAULT_LANG)
   const initial = useMemo(() => toContentForm(stored, langs), [stored, langs])
-  // `values` follows a newer read of the texts; `keepDirtyValues` leaves what the organiser is changing alone.
-  const methods = useForm<ContentForm>({
-    values: initial,
-    resetOptions: { keepDirtyValues: true },
-    mode: 'onChange',
-  })
-  const { setValue, trigger, getValues } = methods
-  // Read so the form keeps track of it: `keepDirtyValues` goes by it.
-  void methods.formState.dirtyFields
+  const methods = useForm<ContentForm>({ defaultValues: initial, mode: 'onChange' })
+  const { setValue, trigger, getValues, reset } = methods
+  // A newer read of the texts comes in under what the organiser is changing. By hand, as the form's `keepDirtyValues`
+  // misses the fields of a question that has not been opened.
+  const read = useRef(initial)
+  useLayoutEffect(() => {
+    if (read.current === initial) return
+    const mine = contentChanges(read.current, getValues())
+    read.current = initial
+    reset(initial)
+    mine.forEach(({ path, after }) => setValue(path as Path<ContentForm>, after, { shouldDirty: true }))
+  }, [initial, getValues, reset, setValue])
   const current = useWatch({ control: methods.control }) as ContentForm
   const changes = useMemo(() => contentChanges(initial, { ...initial, ...current }), [initial, current])
   const count = changes.length
@@ -293,6 +348,9 @@ export const BallotEdit = ({
   const [closedNow, setClosedNow] = useState<number[]>([])
   const locked = election.questions.map((question) => !questionContentEditable(question))
   const lockedKey = locked.join()
+  const [chosen, setChosen] = useState<{ question: number; byHand: boolean }>({ question: 0, byHand: false })
+  // A question that closes folds, and the next one that can be edited takes its place.
+  const open = locked[chosen.question] ? locked.indexOf(false) : chosen.question
 
   useEffect(() => {
     if (!draft) return
@@ -314,7 +372,7 @@ export const BallotEdit = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lockedKey])
 
-  // After the render that shows its language, so the field is there to take the focus.
+  // After the render that shows its language and its question, so the field is there to take the focus.
   useEffect(() => {
     if (!toFix) return
     void trigger(toFix, { shouldFocus: true })
@@ -333,6 +391,7 @@ export const BallotEdit = ({
   const review = () => {
     if (!missing) return setReviewing(true)
     setLang(DEFAULT_LANG)
+    if (missing.question) setChosen({ question: missing.question - 1, byHand: false })
     setToFix(missing.path as Path<ContentForm>)
   }
   const save = () => {
@@ -378,15 +437,14 @@ export const BallotEdit = ({
               })}
             </Text>
             {multilingual && <LanguageSwitch langs={langs} lang={lang} onChange={setLang} />}
-            <Card.Root variant='frame'>
+            <Card.Root variant='frame' overflow='hidden'>
               <Card.Body css={styles.texts}>
                 <BallotTextField
                   key={`title.${lang}`}
                   path={`title.${lang}`}
                   label={label({ field: 'title' })}
                   initial={initial.title[lang] ?? ''}
-                  look='title'
-                  labelled
+                  look='heading'
                   required={lang === DEFAULT_LANG}
                 />
                 <BallotTextField
@@ -394,35 +452,51 @@ export const BallotEdit = ({
                   path={`description.${lang}`}
                   label={label({ field: 'description' })}
                   initial={initial.description[lang] ?? ''}
-                  look='option'
-                  labelled
+                  look='boxed'
+                  placeholder={t('votes.edit_content.description_placeholder', {
+                    defaultValue: 'Explain what is being voted on and what voters should know before voting',
+                  })}
+                  rows={2}
                   multiline
                 />
                 <BallotTextField
                   path='streamUri'
                   label={label({ field: 'streamUri' })}
                   initial={initial.streamUri}
-                  look='option'
-                  labelled
+                  look='boxed'
                   type='url'
                 />
               </Card.Body>
+              <chakra.ol aria-label={t('process.questions')}>
+                {initial.questions.map((question, index) =>
+                  index === open ? (
+                    <BallotEditQuestion
+                      key={index}
+                      index={index}
+                      total={initial.questions.length}
+                      lang={lang}
+                      initial={question}
+                      question={election.questions[index]}
+                      focus={chosen.byHand}
+                    />
+                  ) : (
+                    <FoldedQuestion
+                      key={index}
+                      index={index}
+                      title={
+                        current.questions?.[index]?.title[lang] ||
+                        current.questions?.[index]?.title[DEFAULT_LANG] ||
+                        question.title[DEFAULT_LANG]
+                      }
+                      question={election.questions[index]}
+                      changes={changes.filter((change) => change.question === index + 1)}
+                      locked={locked[index]}
+                      onOpen={() => setChosen({ question: index, byHand: true })}
+                    />
+                  )
+                )}
+              </chakra.ol>
             </Card.Root>
-            <Stack as='ol' gap='4' aria-label={t('process.questions')}>
-              {initial.questions.map((question, index) =>
-                locked[index] ? (
-                  <BallotQuestion key={index} question={election.questions[index]} index={index} locked />
-                ) : (
-                  <BallotEditQuestion
-                    key={index}
-                    index={index}
-                    lang={lang}
-                    initial={question}
-                    question={election.questions[index]}
-                  />
-                )
-              )}
-            </Stack>
           </Stack>
           <Box css={styles.aside}>
             <ChangesCard changes={changes} multilingual={multilingual} />

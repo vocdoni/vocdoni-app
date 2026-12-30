@@ -471,6 +471,17 @@
       "btn_watch": "Προγραμματίστε μια κλήση"
     }
   },
+  "image_upload": {
+    "drop_replace": "Αποθέστε την εδώ για αντικατάσταση",
+    "error": {
+      "kept": "Η προηγούμενη εικόνα διατηρείται.",
+      "replace_failed": "Δεν ήταν δυνατή η μεταφόρτωση της νέας εικόνας.",
+      "type": "Γίνονται δεκτές μόνο εικόνες JPG ή PNG."
+    },
+    "retry": "Δοκιμάστε ξανά",
+    "small": "Μικρή εικόνα. Μπορεί να φαίνεται θολή.",
+    "uploading": "Η εικόνα ανεβαίνει"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Ενέργειες",
@@ -2593,7 +2604,7 @@
         "title": "Αλλαγές κειμένου",
         "when": "{{date, datetime}}"
       },
-      "intro": "Εισαγωγικό κείμενο",
+      "intro": "Περιγραφή ψηφοφορίας",
       "label": {
         "mode": "Πώς ψηφίζονται"
       },
@@ -2702,7 +2713,7 @@
       "title": "Λήψη των αποτελεσμάτων"
     },
     "edit_content": {
-      "add_description": "Πρόσθεσε μια περιγραφή",
+      "add_context": "Προσθήκη πληροφοριών για τους ψηφοφόρους",
       "after": "Τώρα",
       "bar": {
         "count_one": "{{count, number}} κείμενο άλλαξε",
@@ -2715,6 +2726,7 @@
         "title": "Αλλαγές"
       },
       "close": "Κλείσιμο επεξεργασίας",
+      "description_placeholder": "Εξηγήστε τι ψηφίζεται και τι πρέπει να γνωρίζουν οι ψηφοφόροι πριν ψηφίσουν",
       "discard": "Απόρριψη αλλαγών",
       "discard_dialog": {
         "confirm_one": "Απόρριψη",
@@ -2748,8 +2760,8 @@
         "choice_description": "Ερώτηση {{question}} · επιλογή {{choice}} · περιγραφή",
         "choice_image": "Ερώτηση {{question}} · επιλογή {{choice}} · εικόνα",
         "choice_title": "Ερώτηση {{question}} · επιλογή {{choice}}",
-        "description": "Εισαγωγικό κείμενο",
-        "question_description": "Ερώτηση {{question}} · περιγραφή",
+        "description": "Περιγραφή ψηφοφορίας",
+        "question_description": "Ερώτηση {{question}} · πλαίσιο",
         "question_title": "Ερώτηση {{question}} · τίτλος",
         "stream_uri": "Ζωντανό βίντεο",
         "title": "Τίτλος ψηφοφορίας"
@@ -2757,13 +2769,15 @@
       "image_after": "Νέα εικόνα",
       "keep_editing": "Συνέχεια επεξεργασίας",
       "label": {
-        "description": "Περιγραφή",
-        "optional_description": "Περιγραφή (προαιρετικά)"
+        "description": "Περιγραφή"
       },
       "lang_default": "Κύρια γλώσσα",
       "lang_switch": "Γλώσσα των κειμένων",
       "locked_question": "Η ερώτηση έκλεισε. Δεν μπορεί πλέον να αλλάξει.",
       "note": "Μπορείτε να αλλάξετε τα κείμενα. Δεν μπορούν να προστεθούν ή να αφαιρεθούν ερωτήσεις ή επιλογές.",
+      "optional": "(προαιρετικά)",
+      "question_changes_one": "{{count, number}} αλλαγή",
+      "question_changes_other": "{{count, number}} αλλαγές",
       "required": "Χρειάζεται κείμενο.",
       "retry": "Δοκιμάστε ξανά",
       "review": "Έλεγχος και αποθήκευση",
@@ -3006,6 +3020,10 @@
         "pause": "Δεν ήταν δυνατή η παύση της ψηφοφορίας",
         "resume": "Δεν ήταν δυνατή η συνέχιση της ψηφοφορίας"
       }
+    },
+    "question_sheet": {
+      "pick_one": "Επιλέγεται μία",
+      "place": "Ερώτηση {{number}} από {{total}}"
     },
     "question_state": {
       "canceled": "Άκυρη",

@@ -76,6 +76,21 @@ const ballot = defineStyle({
   _placeholder: { textStyle: 'ballot-body' },
 })
 
+// A text typed where it is read (`variant='inline'`): as tall as its lines and in the type of its place.
+const text = defineStyle({
+  // Without one the browser paints its own fill in dark mode.
+  bg: 'transparent',
+  h: 'auto',
+  minW: '0',
+  minH: '0',
+  py: '0',
+  fontSize: '[inherit]',
+  fontWeight: '[inherit]',
+  lineHeight: '[inherit]',
+  letterSpacing: '[inherit]',
+  _placeholder: { fontSize: '[inherit]', lineHeight: '[inherit]' },
+})
+
 export const input = defineRecipe({
   base: baseStyle,
   variants: {
@@ -140,6 +155,7 @@ export const textarea = defineRecipe({
       sm: { ...mobileSafeFontSize, borderRadius: 'l2', px: '3', py: '2', minH: 'control.area' },
       md: { ...mobileSafeFontSize, borderRadius: 'l2', px: '3', py: '2', minH: 'control.area' },
       line,
+      text,
     },
     variant: {
       outline: field,

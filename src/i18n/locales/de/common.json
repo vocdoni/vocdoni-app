@@ -471,6 +471,17 @@
       "btn_watch": "Gespräch vereinbaren"
     }
   },
+  "image_upload": {
+    "drop_replace": "Zum Ersetzen hier ablegen",
+    "error": {
+      "kept": "Das bisherige Bild bleibt erhalten.",
+      "replace_failed": "Das neue Bild konnte nicht hochgeladen werden.",
+      "type": "Es werden nur JPG- oder PNG-Bilder akzeptiert."
+    },
+    "retry": "Erneut versuchen",
+    "small": "Kleines Bild. Es kann unscharf wirken.",
+    "uploading": "Bild wird hochgeladen"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Aktionen",
@@ -2593,7 +2604,7 @@
         "title": "Textänderungen",
         "when": "{{date, datetime}}"
       },
-      "intro": "Einleitungstext",
+      "intro": "Beschreibung der Abstimmung",
       "label": {
         "mode": "Wie abgestimmt wird"
       },
@@ -2702,7 +2713,7 @@
       "title": "Ergebnisse herunterladen"
     },
     "edit_content": {
-      "add_description": "Beschreibung hinzufügen",
+      "add_context": "Kontext für die Abstimmenden hinzufügen",
       "after": "Jetzt",
       "bar": {
         "count_one": "{{count, number}} Text geändert",
@@ -2715,6 +2726,7 @@
         "title": "Änderungen"
       },
       "close": "Bearbeitung schließen",
+      "description_placeholder": "Erkläre, worüber abgestimmt wird und was man vor der Abstimmung wissen sollte",
       "discard": "Änderungen verwerfen",
       "discard_dialog": {
         "confirm_one": "Verwerfen",
@@ -2748,8 +2760,8 @@
         "choice_description": "Frage {{question}} · Option {{choice}} · Beschreibung",
         "choice_image": "Frage {{question}} · Option {{choice}} · Bild",
         "choice_title": "Frage {{question}} · Option {{choice}}",
-        "description": "Einleitungstext",
-        "question_description": "Frage {{question}} · Beschreibung",
+        "description": "Beschreibung der Abstimmung",
+        "question_description": "Frage {{question}} · Kontext",
         "question_title": "Frage {{question}} · Titel",
         "stream_uri": "Live-Video",
         "title": "Titel der Abstimmung"
@@ -2757,13 +2769,15 @@
       "image_after": "Neues Bild",
       "keep_editing": "Weiter bearbeiten",
       "label": {
-        "description": "Beschreibung",
-        "optional_description": "Beschreibung (optional)"
+        "description": "Beschreibung"
       },
       "lang_default": "Hauptsprache",
       "lang_switch": "Sprache der Texte",
       "locked_question": "Frage geschlossen. Sie kann nicht mehr geändert werden.",
       "note": "Du kannst die Texte ändern. Fragen und Optionen können nicht hinzugefügt oder entfernt werden.",
+      "optional": "(optional)",
+      "question_changes_one": "{{count, number}} Änderung",
+      "question_changes_other": "{{count, number}} Änderungen",
       "required": "Ein Text ist nötig.",
       "retry": "Erneut versuchen",
       "review": "Prüfen und speichern",
@@ -3006,6 +3020,10 @@
         "pause": "Die Abstimmung konnte nicht pausiert werden",
         "resume": "Die Abstimmung konnte nicht fortgesetzt werden"
       }
+    },
+    "question_sheet": {
+      "pick_one": "Eine wird gewählt",
+      "place": "Frage {{number}} von {{total}}"
     },
     "question_state": {
       "canceled": "Ungültig",

@@ -476,6 +476,17 @@
       "btn_watch": "Agendar uma chamada"
     }
   },
+  "image_upload": {
+    "drop_replace": "Solte aqui para substituir",
+    "error": {
+      "kept": "A imagem anterior foi mantida.",
+      "replace_failed": "Não foi possível enviar a nova imagem.",
+      "type": "Só são aceitas imagens JPG ou PNG."
+    },
+    "retry": "Tentar novamente",
+    "small": "Imagem pequena. Pode ficar desfocada.",
+    "uploading": "Enviando a imagem"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Ações",
@@ -2701,7 +2712,7 @@
         "title": "Alterações de texto",
         "when": "{{date, datetime}}"
       },
-      "intro": "Texto de introdução",
+      "intro": "Descrição da votação",
       "label": {
         "mode": "Como são votadas"
       },
@@ -2823,7 +2834,7 @@
       "title": "Baixar os resultados"
     },
     "edit_content": {
-      "add_description": "Adicionar uma descrição",
+      "add_context": "Adicionar contexto para os votantes",
       "after": "Agora",
       "bar": {
         "count_one": "{{count, number}} texto alterado",
@@ -2837,6 +2848,7 @@
         "title": "Alterações"
       },
       "close": "Fechar a edição",
+      "description_placeholder": "Explique aos votantes o que está em votação e o que eles precisam saber antes de votar",
       "discard": "Descartar as alterações",
       "discard_dialog": {
         "confirm_one": "Descartar",
@@ -2874,8 +2886,8 @@
         "choice_description": "Pergunta {{question}} · opção {{choice}} · descrição",
         "choice_image": "Pergunta {{question}} · opção {{choice}} · imagem",
         "choice_title": "Pergunta {{question}} · opção {{choice}}",
-        "description": "Texto de introdução",
-        "question_description": "Pergunta {{question}} · descrição",
+        "description": "Descrição da votação",
+        "question_description": "Pergunta {{question}} · contexto",
         "question_title": "Pergunta {{question}} · título",
         "stream_uri": "Vídeo ao vivo",
         "title": "Título da votação"
@@ -2883,13 +2895,16 @@
       "image_after": "Imagem nova",
       "keep_editing": "Continuar editando",
       "label": {
-        "description": "Descrição",
-        "optional_description": "Descrição (opcional)"
+        "description": "Descrição"
       },
       "lang_default": "Idioma principal",
       "lang_switch": "Idioma dos textos",
       "locked_question": "Pergunta encerrada. Não pode mais ser alterada.",
       "note": "Você pode mudar os textos. Não é possível adicionar nem remover perguntas ou opções.",
+      "optional": "(opcional)",
+      "question_changes_one": "{{count, number}} alteração",
+      "question_changes_many": "{{count, number}} alterações",
+      "question_changes_other": "{{count, number}} alterações",
       "required": "É preciso um texto.",
       "retry": "Tentar novamente",
       "review": "Revisar e salvar",
@@ -3149,6 +3164,10 @@
         "pause": "Não foi possível pausar a votação",
         "resume": "Não foi possível retomar a votação"
       }
+    },
+    "question_sheet": {
+      "pick_one": "Escolhe-se uma",
+      "place": "Pergunta {{number}} de {{total}}"
     },
     "question_state": {
       "canceled": "Anulada",

@@ -476,6 +476,17 @@
       "btn_watch": "Programa una trucada"
     }
   },
+  "image_upload": {
+    "drop_replace": "Deixa-la aquí per canviar-la",
+    "error": {
+      "kept": "Es manté l'anterior.",
+      "replace_failed": "No s'ha pogut pujar la imatge nova.",
+      "type": "Només s'accepten imatges JPG o PNG."
+    },
+    "retry": "Torna-ho a provar",
+    "small": "Imatge petita. Es pot veure borrosa.",
+    "uploading": "Pujant la imatge"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Accions",
@@ -2701,7 +2712,7 @@
         "title": "Canvis de text",
         "when": "{{date, datetime}}"
       },
-      "intro": "Text d'entrada",
+      "intro": "Descripció de la votació",
       "label": {
         "mode": "Com es voten"
       },
@@ -2823,7 +2834,7 @@
       "title": "Baixa els resultats"
     },
     "edit_content": {
-      "add_description": "Afegeix una descripció",
+      "add_context": "Afegeix context per als votants",
       "after": "Ara",
       "bar": {
         "count_one": "{{count, number}} text canviat",
@@ -2837,6 +2848,7 @@
         "title": "Canvis"
       },
       "close": "Tanca l'edició",
+      "description_placeholder": "Explica als votants què es vota i què han de saber abans de votar",
       "discard": "Descarta els canvis",
       "discard_dialog": {
         "confirm_one": "Descarta'l",
@@ -2874,8 +2886,8 @@
         "choice_description": "Pregunta {{question}} · opció {{choice}} · descripció",
         "choice_image": "Pregunta {{question}} · opció {{choice}} · imatge",
         "choice_title": "Pregunta {{question}} · opció {{choice}}",
-        "description": "Text d'entrada",
-        "question_description": "Pregunta {{question}} · descripció",
+        "description": "Descripció de la votació",
+        "question_description": "Pregunta {{question}} · context",
         "question_title": "Pregunta {{question}} · títol",
         "stream_uri": "Vídeo en directe",
         "title": "Títol de la votació"
@@ -2883,13 +2895,16 @@
       "image_after": "Imatge nova",
       "keep_editing": "Continua editant",
       "label": {
-        "description": "Descripció",
-        "optional_description": "Descripció (opcional)"
+        "description": "Descripció"
       },
       "lang_default": "Idioma principal",
       "lang_switch": "Idioma dels textos",
       "locked_question": "Pregunta tancada. Ja no es pot canviar.",
       "note": "Pots canviar els textos. No es poden afegir ni treure preguntes ni opcions.",
+      "optional": "(opcional)",
+      "question_changes_one": "{{count, number}} canvi",
+      "question_changes_many": "{{count, number}} canvis",
+      "question_changes_other": "{{count, number}} canvis",
       "required": "Cal un text.",
       "retry": "Torna-ho a provar",
       "review": "Revisa i desa",
@@ -3149,6 +3164,10 @@
         "pause": "No s'ha pogut pausar la votació",
         "resume": "No s'ha pogut reprendre la votació"
       }
+    },
+    "question_sheet": {
+      "pick_one": "Se'n tria una",
+      "place": "Pregunta {{number}} de {{total}}"
     },
     "question_state": {
       "canceled": "Anul·lada",

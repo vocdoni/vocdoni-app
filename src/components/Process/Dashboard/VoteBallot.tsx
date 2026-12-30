@@ -36,7 +36,7 @@ const BallotIntro = ({ description, streamUri }: { description?: string; streamU
   return (
     <Card.Root variant='frame' as='section' aria-labelledby={titleId} css={styles.intro}>
       <chakra.h3 id={titleId} css={styles.introLabel}>
-        {t('votes.ballot.intro', { defaultValue: 'Intro text' })}
+        {t('votes.ballot.intro', { defaultValue: 'Vote description' })}
       </chakra.h3>
       <Box css={styles.introText}>
         {description ? (

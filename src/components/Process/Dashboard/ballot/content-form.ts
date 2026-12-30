@@ -65,6 +65,10 @@ const formTexts = (value: Texty, langs: string[]): ContentTexts => {
 
 const sameTexts = (a: ContentTexts, b: ContentTexts) => Object.keys(a).every((lang) => a[lang] === b[lang])
 
+/** Whether an option's texts and image are the same, in every language. */
+export const sameChoice = (a: ContentChoiceForm, b: ContentChoiceForm) =>
+  sameTexts(a.title, b.title) && a.description === b.description && a.image === b.image
+
 /** The stored value with the form's texts in place; an empty translation is dropped, as is a text left empty. */
 const withTexts = (value: Texty, texts: ContentTexts): MultiLangString | undefined => {
   const next: Record<string, string> = typeof value === 'object' && value ? { ...value } : {}
@@ -75,9 +79,10 @@ const withTexts = (value: Texty, texts: ContentTexts): MultiLangString | undefin
   return Object.keys(next).length ? (next as MultiLangString) : undefined
 }
 
+/** The image as voters see it: its cut, when it has one. */
 const imageOf = (choice: ProcessMetadataChoice) => {
   const image = choice.meta?.image
-  return typeof image === 'string' ? image : (image?.default ?? '')
+  return typeof image === 'string' ? image : (image?.thumbnail ?? image?.default ?? '')
 }
 
 export const toContentForm = (metadata: ProcessMetadata, langs = contentLanguages(metadata)): ContentForm => ({
@@ -124,7 +129,12 @@ export const toProcessMetadata = (stored: ProcessMetadata, form: ContentForm): P
           return {
             ...rest,
             title,
-            meta: { ...meta, description: next.description.trim() || undefined, image: next.image || undefined },
+            meta: {
+              ...meta,
+              description: next.description.trim() || undefined,
+              // An image left alone keeps its cut and its original.
+              image: next.image === before.image ? meta?.image : next.image || undefined,
+            },
           }
         }),
       }

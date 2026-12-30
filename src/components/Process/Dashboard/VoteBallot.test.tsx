@@ -52,7 +52,8 @@ vi.mock('~queries/process-metadata', async (importOriginal) => {
     useProcessMetadataHistory: () => ({ data: history }),
   }
 })
-vi.mock('~components/Auth/useAuth', () => ({ useAuth: () => ({ bearedFetch: vi.fn() }) }))
+const bearedFetch = vi.fn()
+vi.mock('~components/Auth/useAuth', () => ({ useAuth: () => ({ bearedFetch }) }))
 vi.mock('./use-clone-as-draft', () => ({ useCloneAsDraft: () => ({ cloneAsDraft, isCloning: false }) }))
 
 const PROTOCOL = {
@@ -197,7 +198,7 @@ describe('VoteBallot', () => {
   it('says there is no intro text, and links the live video without its scheme', () => {
     renderBallot(createProcess({ description: { default: '' }, streamUri: 'https://video.example.org/live' }))
 
-    const intro = screen.getByRole('region', { name: 'Intro text' })
+    const intro = screen.getByRole('region', { name: 'Vote description' })
     expect(within(intro).getByText('No text.')).toBeInTheDocument()
     expect(within(intro).getByRole('link', { name: 'video.example.org/live' })).toHaveAttribute(
       'href',
@@ -330,6 +331,7 @@ describe('VoteBallot', () => {
     const editable = (overrides: Record<string, unknown> = {}) =>
       createProcess({ commitMetadataHash: true, ...overrides })
     const openEditor = () => fireEvent.click(screen.getByRole('button', { name: 'Edit the texts' }))
+    const openQuestion = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name, expanded: false }))
 
     it('offers a manager to correct the texts, and to duplicate the vote to change questions or options', () => {
       renderBallot(editable())
@@ -339,19 +341,74 @@ describe('VoteBallot', () => {
       expect(screen.getByRole('button', { name: 'Edit the texts' })).toBeEnabled()
     })
 
-    it('says under the option why a new image was refused, and changes nothing', async () => {
+    const openPictured = () => {
       const [{ choices, ...first }, ...questions] = STORED.questions
       const pictured = { ...choices[0], meta: { image: 'https://img.example.org/a.png' } }
       stored = { ...STORED, questions: [{ ...first, choices: [pictured, ...choices.slice(1)] }, ...questions] }
       renderBallot(editable())
       openEditor()
+      // Only the option that has an image can change it.
+      const button = screen.getByRole('button', { name: /^Change the image/ })
+      const input = button.closest('li')?.querySelector('input[type="file"]') as HTMLInputElement
+      return (file: File) => fireEvent.change(input, { target: { files: [file] } })
+    }
 
-      const button = await screen.findByRole('button', { name: /^Change the image/ })
-      const input = button.parentElement?.querySelector('input[type="file"]') as HTMLInputElement
-      fireEvent.change(input, { target: { files: [new File(['%PDF'], 'minutes.pdf', { type: 'application/pdf' })] } })
+    it('replaces an image, tries again after a failed upload, and undoes it', async () => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+      bearedFetch.mockRejectedValueOnce(new Error('offline'))
+      const pick = openPictured()
+      pick(new File(['x'], 'b.png', { type: 'image/png' }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'The new image could not be uploaded. The previous one is kept.'
+      )
 
-      expect(await screen.findByRole('alert')).toHaveTextContent("This file type isn't supported")
+      bearedFetch.mockResolvedValueOnce({ urls: ['https://img.example.org/b.png'] })
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+      expect(await screen.findByText('New image')).toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.getByText('1 text changed')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Undo: Question 1 · option 1 · image' }))
+      await waitFor(() => expect(screen.queryByText('New image')).not.toBeInTheDocument())
+      log.mockRestore()
+    })
+
+    it('says under the option why a new image was refused, and changes nothing', async () => {
+      const pick = openPictured()
+      pick(new File(['%PDF'], 'minutes.pdf', { type: 'application/pdf' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Only JPG or PNG images are accepted. The previous one is kept.'
+      )
       expect(screen.queryByText('New image')).not.toBeInTheDocument()
+    })
+
+    it('opens one question at a time, and says on a folded one how many changes it has', async () => {
+      renderBallot(editable())
+      openEditor()
+
+      expect(screen.getByRole('heading', { name: 'Question 1 of 2' })).toBeInTheDocument()
+      expect(screen.queryByRole('textbox', { name: 'Question 2 · title' })).not.toBeInTheDocument()
+      fireEvent.change(screen.getByRole('textbox', { name: 'Question 1 · title' }), { target: { value: 'Accounts?' } })
+      fireEvent.change(screen.getByRole('textbox', { name: 'Question 1 · option 1' }), { target: { value: 'Yep' } })
+
+      openQuestion(/Share 10 points/)
+      expect(screen.getByRole('heading', { name: 'Question 2 of 2' })).toHaveFocus()
+      expect(screen.getByRole('button', { name: /Accounts\?.*2 changes/ })).toBeInTheDocument()
+
+      openQuestion(/Accounts\?/)
+      expect(screen.getByRole('textbox', { name: 'Question 1 · option 1' })).toHaveValue('Yep')
+    })
+
+    it('adds a context to a question published without one', async () => {
+      renderBallot(editable())
+      openEditor()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Add context for voters' }))
+      const field = screen.getByRole('textbox', { name: 'Question 1 · context' })
+      expect(field).toHaveFocus()
+      fireEvent.change(field, { target: { value: 'The board presents them.' } })
+      expect(await screen.findByText('1 text changed')).toBeInTheDocument()
     })
 
     it('lists the published edits, latest first, with who made them and how many texts', () => {
@@ -434,11 +491,8 @@ describe('VoteBallot', () => {
       renderBallot(editable())
       openEditor()
 
-      const name = 'Question 1 · option 2 · description'
-      expect(screen.queryByRole('textbox', { name })).not.toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: 'Add a description: Question 1 · option 2' }))
-      const field = screen.getByRole('textbox', { name })
-      expect(field).toHaveFocus()
+      const field = screen.getByRole('textbox', { name: 'Question 1 · option 2 · description' })
+      expect(field).toHaveValue('')
       fireEvent.change(field, { target: { value: 'The accounts go back to the board.' } })
 
       fireEvent.click(await screen.findByRole('button', { name: 'Review and save' }))
@@ -451,7 +505,7 @@ describe('VoteBallot', () => {
       expect(choices[0]).not.toHaveProperty('meta')
     })
 
-    it("labels an option's description over its field", () => {
+    it("labels every option's description, written or not", () => {
       const [{ choices, ...first }, ...questions] = STORED.questions
       const described = { ...choices[0], meta: { description: 'As the board presented them.' } }
       stored = { ...STORED, questions: [{ ...first, choices: [described, ...choices.slice(1)] }, ...questions] }
@@ -459,20 +513,23 @@ describe('VoteBallot', () => {
       openEditor()
 
       const options = screen.getByRole('list', { name: 'Options of question 1' })
-      expect(within(options).getAllByText('Description')).toHaveLength(1)
+      expect(within(options).getAllByText('Description')).toHaveLength(3)
       expect(within(options).getByRole('textbox', { name: 'Question 1 · option 1 · description' })).toHaveValue(
         'As the board presented them.'
       )
-      expect(within(options).getAllByRole('button', { name: /^Add a description/ })).toHaveLength(2)
     })
 
     it('does not review a title left empty', async () => {
       renderBallot(editable())
       openEditor()
 
+      openQuestion(/Share 10 points/)
       fireEvent.change(screen.getByRole('textbox', { name: 'Question 2 · title' }), { target: { value: ' ' } })
-      fireEvent.click(screen.getByRole('button', { name: 'Review and save' }))
+      openQuestion(/Do you approve/)
+      expect(await screen.findByRole('button', { name: /A text is needed\./ })).toBeInTheDocument()
 
+      // It opens the question that lacks it.
+      fireEvent.click(screen.getByRole('button', { name: 'Review and save' }))
       expect(await screen.findByText('A text is needed.')).toBeInTheDocument()
       await waitFor(() => expect(screen.getByRole('textbox', { name: 'Question 2 · title' })).toHaveFocus())
       expect(screen.queryByRole('dialog', { name: 'Review the changes' })).not.toBeInTheDocument()
@@ -522,8 +579,10 @@ describe('VoteBallot', () => {
 
       expect(screen.getByRole('textbox', { name: 'Question 1 · title' })).toBeEnabled()
       expect(screen.queryByRole('textbox', { name: /^Question 2/ })).not.toBeInTheDocument()
-      expect(screen.getByRole('heading', { name: 'Share 10 points' })).toBeInTheDocument()
-      expect(screen.getByText('Question closed. It can no longer be changed.')).toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', { name: /Share 10 points.*Question closed\. It can no longer be changed\./ })
+      ).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /Share 10 points/ })).not.toBeInTheDocument()
     })
 
     it('waits for the stored texts to be read again before it opens the form', () => {
@@ -541,7 +600,7 @@ describe('VoteBallot', () => {
     it('follows a newer read of the texts, and keeps the changed ones', async () => {
       renderBallot(editable())
       openEditor()
-      fireEvent.change(screen.getByRole('textbox', { name: 'Question 2 · title' }), { target: { value: 'My title' } })
+      fireEvent.change(screen.getByRole('textbox', { name: 'Question 1 · title' }), { target: { value: 'My title' } })
 
       stored = {
         ...STORED,
@@ -552,9 +611,11 @@ describe('VoteBallot', () => {
       await waitFor(() =>
         expect(screen.getByRole('textbox', { name: 'Vote title' })).toHaveValue('General assembly 2028')
       )
-      expect(screen.getByRole('textbox', { name: 'Question 1 · title' })).toHaveValue('Reworded')
-      expect(screen.getByRole('textbox', { name: 'Question 2 · title' })).toHaveValue('My title')
+      expect(screen.getByRole('textbox', { name: 'Question 1 · title' })).toHaveValue('My title')
       expect(screen.getByText('1 text changed')).toBeInTheDocument()
+      // Also in a question that has not been opened.
+      openQuestion(/Reworded/)
+      expect(screen.getByRole('textbox', { name: 'Question 2 · title' })).toHaveValue('Reworded')
     })
 
     it('opens again with the texts of a save that failed', async () => {
@@ -576,6 +637,7 @@ describe('VoteBallot', () => {
       renderBallot(editable())
       openEditor()
       fireEvent.change(screen.getByRole('textbox', { name: 'Vote title' }), { target: { value: 'Assembly' } })
+      openQuestion(/Share 10 points/)
       fireEvent.change(screen.getByRole('textbox', { name: 'Question 2 · title' }), { target: { value: 'My title' } })
       expect(await screen.findByText('2 texts changed')).toBeInTheDocument()
 
@@ -586,6 +648,7 @@ describe('VoteBallot', () => {
       ).toBeInTheDocument()
       expect(screen.getByText('1 text changed')).toBeInTheDocument()
       expect(screen.getByRole('textbox', { name: 'Vote title' })).toHaveValue('Assembly')
+      expect(screen.getByRole('textbox', { name: 'Question 1 · title' })).toBeInTheDocument()
     })
 
     it.each([

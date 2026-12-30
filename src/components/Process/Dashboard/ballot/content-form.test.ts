@@ -71,6 +71,20 @@ describe('content form', () => {
     })
   })
 
+  it('keeps the cut of an image left alone, and drops it with the image it was made for', () => {
+    const image = { default: 'https://img/laia.png', thumbnail: 'https://img/laia-cut.png' }
+    const [question] = STORED.questions
+    const [laia, ...rest] = question.choices
+    const cut = { ...STORED, questions: [{ ...question, choices: [{ ...laia, meta: { image } }, ...rest] }] }
+    const form = toContentForm(cut)
+    expect(form.questions[0].choices[0].image).toBe(image.thumbnail)
+
+    form.questions[0].choices[0].description = 'Treasurer since 2024'
+    expect(toProcessMetadata(cut, form).questions[0].choices[0].meta?.image).toEqual(image)
+    form.questions[0].choices[0].image = 'https://img/laia-2.png'
+    expect(toProcessMetadata(cut, form).questions[0].choices[0].meta?.image).toBe('https://img/laia-2.png')
+  })
+
   it('lists the changes in form order, one per language, with 1-based numbers and the form path', () => {
     const initial = toContentForm(STORED)
     const current = toContentForm(STORED)

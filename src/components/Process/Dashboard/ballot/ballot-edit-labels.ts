@@ -22,14 +22,14 @@ export const useFieldLabel = () => {
       case 'title':
         return t('votes.edit_content.field.title', { defaultValue: 'Vote title' })
       case 'description':
-        return t('votes.edit_content.field.description', { defaultValue: 'Intro text' })
+        return t('votes.edit_content.field.description', { defaultValue: 'Vote description' })
       case 'streamUri':
         return t('votes.edit_content.field.stream_uri', { defaultValue: 'Live video' })
       case 'questionTitle':
         return t('votes.edit_content.field.question_title', { defaultValue: 'Question {{question}} · title', question })
       case 'questionDescription':
         return t('votes.edit_content.field.question_description', {
-          defaultValue: 'Question {{question}} · description',
+          defaultValue: 'Question {{question}} · context',
           question,
         })
       case 'choiceTitle':

@@ -471,6 +471,17 @@
       "btn_watch": "Schedule a call"
     }
   },
+  "image_upload": {
+    "drop_replace": "Drop it here to replace it",
+    "error": {
+      "kept": "The previous one is kept.",
+      "replace_failed": "The new image could not be uploaded.",
+      "type": "Only JPG or PNG images are accepted."
+    },
+    "retry": "Try again",
+    "small": "Small image. It may look blurred.",
+    "uploading": "Uploading the image"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Actions",
@@ -2593,7 +2604,7 @@
         "title": "Text changes",
         "when": "{{date, datetime}}"
       },
-      "intro": "Intro text",
+      "intro": "Vote description",
       "label": {
         "mode": "How they are voted"
       },
@@ -2702,7 +2713,7 @@
       "title": "Download the results"
     },
     "edit_content": {
-      "add_description": "Add a description",
+      "add_context": "Add context for voters",
       "after": "Now",
       "bar": {
         "count_one": "{{count, number}} text changed",
@@ -2715,6 +2726,7 @@
         "title": "Changes"
       },
       "close": "Close editing",
+      "description_placeholder": "Explain what is being voted on and what voters should know before voting",
       "discard": "Discard the changes",
       "discard_dialog": {
         "confirm_one": "Discard it",
@@ -2748,8 +2760,8 @@
         "choice_description": "Question {{question}} · option {{choice}} · description",
         "choice_image": "Question {{question}} · option {{choice}} · image",
         "choice_title": "Question {{question}} · option {{choice}}",
-        "description": "Intro text",
-        "question_description": "Question {{question}} · description",
+        "description": "Vote description",
+        "question_description": "Question {{question}} · context",
         "question_title": "Question {{question}} · title",
         "stream_uri": "Live video",
         "title": "Vote title"
@@ -2757,13 +2769,15 @@
       "image_after": "New image",
       "keep_editing": "Keep editing",
       "label": {
-        "description": "Description",
-        "optional_description": "Description (optional)"
+        "description": "Description"
       },
       "lang_default": "Main language",
       "lang_switch": "Language of the texts",
       "locked_question": "Question closed. It can no longer be changed.",
       "note": "You can change the texts. Questions and options cannot be added or removed.",
+      "optional": "(optional)",
+      "question_changes_one": "{{count, number}} change",
+      "question_changes_other": "{{count, number}} changes",
       "required": "A text is needed.",
       "retry": "Try again",
       "review": "Review and save",
@@ -3006,6 +3020,10 @@
         "pause": "The vote could not be paused",
         "resume": "The vote could not be resumed"
       }
+    },
+    "question_sheet": {
+      "pick_one": "Pick one",
+      "place": "Question {{number}} of {{total}}"
     },
     "question_state": {
       "canceled": "Voided",

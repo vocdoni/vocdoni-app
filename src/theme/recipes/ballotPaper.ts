@@ -40,7 +40,6 @@ export const BallotPaper = defineSlotRecipe({
     'mark',
     'image',
     'optionNote',
-    'lock',
     'statement',
     'statementTitle',
     'statementNote',
@@ -158,19 +157,6 @@ export const BallotPaper = defineSlotRecipe({
       boxShadow: 'shadow.ring',
     },
     optionNote: { ...quiet, fontSize: 'sm' },
-    // Why a closed question shows no fields while the rest of the ballot is edited.
-    lock: {
-      gridColumn: '2',
-      display: 'flex',
-      alignItems: 'center',
-      gap: '1.5',
-      mt: '2',
-      fontSize: 'sm',
-      lineHeight: 'moderate',
-      fontWeight: 'medium',
-      color: 'fg.muted',
-      _icon: { flexShrink: '0', boxSize: '3.5' },
-    },
     mark: {
       flexShrink: '0',
       display: 'inline-flex',
