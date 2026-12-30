@@ -40,6 +40,7 @@ import {
   walkQuestionState,
   walkStep,
   type RoomCast,
+  type RoomQuestion,
   type RoomFacts,
   type VoterFacts,
   type VoterLocalState,
@@ -49,6 +50,9 @@ import { VOTER_CLOCK_TOLERANCE_MS } from './live'
 import type { QuestionState, VoteState } from '~utils/vote-state'
 
 // A question-by-question vote's room: each entry is a state, or [state, cast, endedAt].
+// The action the provider sets for an eligible open question: `vote` unless its vote is stored, `resend` if it is.
+const actionOf = (state: QuestionState, cast: RoomCast): RoomQuestion['action'] =>
+  state === 'open' && !isRoomCast({ cast }) ? (cast === 'none' ? 'vote' : 'resend') : undefined
 const roomOf = (
   entries: Array<QuestionState | [QuestionState, RoomCast?, (number | null)?]>,
   voteState: VoteState = 'live',
@@ -57,7 +61,15 @@ const roomOf = (
   voteState,
   questions: entries.map((entry, index) => {
     const [state, cast = 'none', endedAt = null] = Array.isArray(entry) ? entry : [entry]
-    return { id: `q${index + 1}`, state, cast, endedAt, ...(showsResult ? { showsResult } : {}) }
+    const action = actionOf(state, cast)
+    return {
+      id: `q${index + 1}`,
+      state,
+      cast,
+      endedAt,
+      ...(showsResult ? { showsResult } : {}),
+      ...(action ? { action } : {}),
+    }
   }),
 })
 const OPEN3 = roomOf(['open', 'open', 'open'])
@@ -406,7 +418,7 @@ describe('deriveVoterScreen: a question of the walk', () => {
 
   it('a question the check leaves the voter out of is not on the walk', () => {
     const room = roomOf(['open', 'open'])
-    room.questions[0] = { ...room.questions[0], eligible: false }
+    room.questions[0] = { ...room.questions[0], eligible: false, action: undefined }
     expect(screen(qbq(room))).toEqual(question(1))
     expect(screen(qbq(room), { step: at(0) })).toEqual(question(1))
   })
@@ -675,7 +687,7 @@ describe('question facts', () => {
 
   it('roomGroup: open, not cast, and the voter may vote it', () => {
     const room = roomOf(['open', ['open', 'recorded'], 'toOpen', 'open'])
-    room.questions[3] = { ...room.questions[3], eligible: false }
+    room.questions[3] = { ...room.questions[3], eligible: false, action: undefined }
     expect(roomGroup(room.questions)).toEqual([0])
   })
 

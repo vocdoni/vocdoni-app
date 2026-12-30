@@ -4,10 +4,12 @@ import { isQuestionAnswered } from '@vocdoni/ballot'
 import {
   electionQueryKeys,
   lockedQuestionNotice,
+  resendableQuestionIds,
   useElection,
   useQuestionsForm,
   useReactComponentsLocalize,
   voteFormError,
+  votableQuestionIds,
 } from '@vocdoni/react-components'
 import {
   createContext,
@@ -56,6 +58,7 @@ import {
   walkQuestionState,
   type DroppedAnswer,
   type RoomFacts,
+  type RoomQuestion,
   type VoterFacts,
   type VoterStep,
 } from './voter-flow'
@@ -74,6 +77,22 @@ const NAMED_REFUSALS = [
 ]
 
 type FormErrors = Record<string, { message?: unknown } | undefined> & { root?: { vote?: { message?: unknown } } }
+
+/**
+ * What the voter can do with an open question: the SDK's lists decide `vote` and `resend`. They leave out a question
+ * while its cast is sent; `sending` keeps it on the screen until `voting` ends.
+ */
+const actionOf = (
+  question: RoomQuestion,
+  inFlight: boolean,
+  votable: ReadonlySet<string>,
+  resendable: ReadonlySet<string>
+): RoomQuestion['action'] => {
+  if (question.state !== 'open' || !isRoomEligible(question)) return undefined
+  if (votable.has(question.id)) return 'vote'
+  if (resendable.has(question.id)) return 'resend'
+  return inFlight && !isRoomCast(question) ? 'sending' : undefined
+}
 
 /**
  * The SDK's sentence for a failed `vote()`, and whether its code says the outcome is unknown. Read here, in the
@@ -130,6 +149,7 @@ type VoterFlowProviderProps = {
  * (so `checking` for a read not loaded is never drawn); the page always seeds that read from the server.
  */
 export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterFlowProviderProps) => {
+  const sdkElection = useElection()
   const {
     election,
     status: sdkStatus,
@@ -146,7 +166,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     voteIds,
     weight,
     droppedQuestions,
-  } = useElection()
+  } = sdkElection
   const csp = useCspAuthContext()
   const { fmethods, vote } = useQuestionsForm()
   const localize = useReactComponentsLocalize()
@@ -251,10 +271,12 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const byQuestion = !!election && isQuestionByQuestion(election)
   // Every question's state and cast, from the polled process read and the voter's state. `roomNow` is the server's
   // instant on the first frame, so server and browser pick the same screen.
+  const votable = new Set(votableQuestionIds(sdkElection, roomNow))
+  const resendable = new Set(resendableQuestionIds(sdkElection, roomNow))
   const room: RoomFacts | null = election
     ? {
         voteState: deriveVoteState(election, roomNow),
-        questions: questions.map((question) => {
+        questions: questions.map((question): RoomQuestion => {
           const endedAt = question.endedAt ? Date.parse(question.endedAt) || null : null
           const questionState = walkQuestionState(
             deriveQuestionState(question, election, roomNow),
@@ -281,7 +303,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
           // Once the vote ends a check without `votableNow` stops saying so: a question seen ineligible, not on chain,
           // stays hidden.
           const sessionHidden = !running && state.ineligible.includes(question.id) && !isRoomCast({ cast })
-          return {
+          const entry: RoomQuestion = {
             id: question.id,
             state: questionState,
             cast,
@@ -294,6 +316,10 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
               ? { eligible: false }
               : {}),
           }
+          const sent = voteStatus[question.id]
+          const inFlight = voting && (sent === 'submitting' || sent === 'confirming')
+          const action = actionOf(entry, inFlight, votable, resendable)
+          return action ? { ...entry, action } : entry
         }),
       }
     : null

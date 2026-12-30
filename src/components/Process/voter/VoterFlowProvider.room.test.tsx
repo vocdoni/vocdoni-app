@@ -15,6 +15,7 @@ const sdk = vi.hoisted(() => ({
   // Vote ids the SDK publishes besides question 1's (`useElection().voteIds`).
   voteIds: {} as Record<string, string>,
   voteStatus: {} as Record<string, string>,
+  voting: false,
   pendingVotes: {} as Record<string, true>,
   errors: {} as Record<string, unknown>,
   // What the membership check answers: the questions on chain for this voter, and the ones they may not vote.
@@ -201,7 +202,9 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     authToken: 'tok',
     check,
     clearVoter: () => undefined,
-    voting: false,
+    get voting() {
+      return sdk.voting
+    },
     get voteStatus() {
       return voteStatusOf()
     },
@@ -212,8 +215,15 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
       return sdk.dropped
     },
     get voterQuestions() {
-      return ids.map((questionId) => ({ questionId, hasVoted: sdk.checkVoted.includes(questionId) }))
+      return ids.map((questionId) => ({
+        questionId,
+        hasVoted: sdk.checkVoted.includes(questionId),
+        canVote: !sdk.notEligible.includes(questionId) && !sdk.checkOnlyIneligible.includes(questionId),
+      }))
     },
+    voterLoaded: true,
+    isInCensus: true,
+    zeroWeight: false,
     hasVoted: false,
     isAbleToVote: true,
     get voteIds() {
@@ -255,6 +265,7 @@ beforeEach(() => {
   sdk.vote.mockClear()
   sdk.voteIds = {}
   sdk.voteStatus = {}
+  sdk.voting = false
   sdk.pendingVotes = {}
   sdk.errors = {}
   sdk.checkVoted = ['q1']
@@ -970,7 +981,9 @@ describe('VoterFlowProvider, the walk', () => {
   it('an unknown outcome keeps the voter on the question, with the sentence and the doubt on it', async () => {
     await renderFlow()
     answerQ2()
+    // The SDK leaves an unknown outcome's stored vote 'failed', so it is re-sent ('Try again').
     sdk.pendingVotes = { q2: true }
+    sdk.voteStatus = { q2: 'failed' }
     sdk.vote.mockResolvedValueOnce(false)
     sdk.errors = {
       root: {
@@ -1300,5 +1313,42 @@ describe('VoterFlowProvider, a together vote', () => {
     await renderFlow()
     expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
     expect(probe.current?.facts.allQuestions).toBe(true)
+  })
+})
+
+describe('VoterFlowProvider, the SDK lists decide what the room sends', () => {
+  beforeEach(() => {
+    sdk.voterLayout = 'together'
+    sdk.initialStatus = undefined
+    sdk.checkVoted = []
+  })
+
+  it('an open question not voted is votable, and a stored failed vote is re-sent, both on the room', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
+    sdk.pendingVotes = { q2: true }
+    sdk.voteStatus = { q2: 'failed' }
+    await renderFlow()
+    const questions = probe.current?.facts.room?.questions ?? []
+    expect(questions.map((question) => question.action)).toEqual(['vote', 'resend', undefined])
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1] })
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q1', 'q2'] })
+  })
+
+  it('a question being sent keeps its place while the vote runs, and not on a status left behind', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    sdk.voteStatus = { q2: 'submitting', q3: 'confirming' }
+    sdk.voting = true
+    const view = await renderFlow()
+    const actions = () => probe.current?.facts.room?.questions.map((question) => question.action)
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
+    expect(actions()).toEqual([undefined, 'sending', 'sending'])
+    sdk.voting = false
+    view.reread()
+    expect(actions()).toEqual([undefined, undefined, undefined])
   })
 })

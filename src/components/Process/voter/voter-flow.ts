@@ -25,6 +25,11 @@ export type RoomQuestion = {
   showsResult?: boolean
   /** False when the membership check says this voter may not vote it (`canVote`, an eligibility subset). */
   eligible?: boolean
+  /**
+   * What the voter can do with it now: cast it, re-send its stored vote, or wait while its cast is sent. Unset: nothing.
+   * The SDK's lists decide the first two.
+   */
+  action?: 'vote' | 'resend' | 'sending'
 }
 
 /** A running vote as the voter page reads it: its derived state (`deriveVoteState`) and each question's. */
@@ -494,13 +499,11 @@ export const walkQuestionState = (state: QuestionState, status: string, byQuesti
   !byQuestion && status === 'PAUSED' && state === 'toOpen' ? 'paused' : state
 
 /**
- * The votable questions: open now, not cast by this voter, and theirs to vote. A question this voter may not vote is
- * absent: no screen, no answer, nothing to wait for.
+ * The questions on the room's screen: those with an `action`, in order. A question with none is absent: no screen, no
+ * answer, nothing to wait for.
  */
 export const roomGroup = (questions: readonly RoomQuestion[]): number[] =>
-  questions.flatMap((question, index) =>
-    question.state === 'open' && !isRoomCast(question) && isRoomEligible(question) ? [index] : []
-  )
+  questions.flatMap((question, index) => (question.action ? [index] : []))
 
 /** The walk: the questions this voter may vote that are not canceled, by index, in agenda order. */
 export const walkOf = (questions: readonly RoomQuestion[]): number[] =>

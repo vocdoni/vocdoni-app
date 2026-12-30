@@ -75,6 +75,9 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
       return sdk.status
     },
     connected: true,
+    voterLoaded: true,
+    isInCensus: true,
+    zeroWeight: false,
     get authToken() {
       return sdk.authToken
     },
@@ -95,7 +98,7 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
       return sdk.voteStatus
     },
     pendingVotes: {},
-    voterQuestions: election.questions.map((question) => ({ questionId: question.id, hasVoted: false })),
+    voterQuestions: election.questions.map((question) => ({ questionId: question.id, hasVoted: false, canVote: true })),
     get hasVoted() {
       return sdk.hasVoted
     },
