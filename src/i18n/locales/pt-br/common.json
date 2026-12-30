@@ -476,7 +476,20 @@
       "btn_watch": "Agendar uma chamada"
     }
   },
+  "image_adjust": {
+    "description": "Arraste a imagem e amplie. Os eleitores verão o que ficar dentro da moldura.",
+    "load_failed": "Não foi possível carregar a imagem.",
+    "reset": "Redefinir",
+    "save": "Salvar",
+    "stage": "Imagem dentro da moldura. Setas para mover, mais e menos para mudar o zoom.",
+    "title": "Ajustar a imagem",
+    "too_small": "Esta imagem é pequena demais para ampliar.",
+    "zoom": "Zoom",
+    "zoom_in": "Aumentar o zoom",
+    "zoom_out": "Diminuir o zoom"
+  },
   "image_upload": {
+    "adjust": "Ajustar",
     "alt": "Imagem da opção {{number}}",
     "change": "Alterar",
     "drop": "Solte a imagem aqui",
@@ -2332,6 +2345,14 @@
       "session_expired": "Sua sessão expirou. Identifique-se novamente.",
       "terms": "Li e aceito as <terms>condições</terms> e a <privacy>política de privacidade</privacy>.",
       "terms_required": "Aceite as condições para continuar."
+    },
+    "image": {
+      "enlarge": "Ampliar",
+      "enlarged": "Imagem ampliada. Role para ver tudo.",
+      "load_failed": "Não foi possível carregar a imagem.",
+      "open": "Mostrar a imagem inteira de {{option}}",
+      "reduce": "Reduzir",
+      "whole": "Imagem inteira de {{option}}"
     },
     "language": {
       "cancel": "Continuar votando",

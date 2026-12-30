@@ -5,7 +5,7 @@ import { useToast } from '~components/Toast'
 import { useStoreImages } from '~queries/storage'
 import { prepareOptionImage } from '~utils/images/prepare'
 import type { Option, Process } from '../common'
-import { createImageSlots } from './slots'
+import { createImageSlots, type ImageFiles } from './slots'
 
 type OptionImages = ReturnType<typeof createOptionImages>
 type MissingImage = ReturnType<OptionImages['firstMissing']>
@@ -121,15 +121,22 @@ export const useOptionImage = (questionIndex: number, optionIndex: number) => {
   const slotId = useWatch({ control, name: `${option}.imageSlot` })
   const slot = useSyncExternalStore(slots.subscribe, () => slots.get(slotId))
 
-  const pick = (file: File) => {
-    let id = getValues(`${option}.imageSlot`)
-    if (!id) {
-      // Random, as a copy of the form can outlive the wizard. `randomUUID` only exists over https
-      id = Math.random().toString(36).slice(2)
-      setValue(`${option}.imageSlot`, id, { shouldDirty: true })
-    }
-    slots.pick(id, file)
+  /** The slot of the option, made with the first image it sends: a reopened draft has images and no slots. */
+  const ensureSlot = () => {
+    const current = getValues(`${option}.imageSlot`)
+    if (current) return current
+    // Random, as a copy of the form can outlive the wizard. `randomUUID` only exists over https
+    const id = Math.random().toString(36).slice(2)
+    setValue(`${option}.imageSlot`, id, { shouldDirty: true })
+    return id
   }
+
+  const pick = (file: File) => slots.pick(ensureSlot(), file)
+
+  // A Publish that waits for another option's image must not open its dialog, nor save, behind the one that adjusts
+  const beginAdjusting = images.stopWaiting
+
+  const adjust = (files: ImageFiles) => slots.store(ensureSlot(), files)
 
   const retry = () => slots.retry(slotId)
 
@@ -138,7 +145,7 @@ export const useOptionImage = (questionIndex: number, optionIndex: number) => {
     if (slotId) slots.forget(slotId)
   }
 
-  return { image, slot, slotId, pick, retry, remove }
+  return { image, slot, slotId, pick, beginAdjusting, adjust, retry, remove }
 }
 
 /** The DOM id of a card's "Try again", which is how a blocked Publish finds it. */

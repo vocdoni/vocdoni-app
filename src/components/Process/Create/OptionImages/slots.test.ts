@@ -1,3 +1,4 @@
+import type { AreaShares } from '~utils/images/geometry'
 import { DamagedImageError, type PreparedOptionImage } from '~utils/images/prepare'
 import { createImageSlots, type ImageSlots } from './slots'
 
@@ -520,6 +521,152 @@ describe('clear', () => {
 
     await answer(0)
     expect(onStored.mock.calls).toEqual([['a', storedImage('photo')]])
+  })
+})
+
+describe('store', () => {
+  const area = { x: 0.1, y: 0.2, width: 0.5, height: 0.375 }
+  /** A new cut of an image that is already stored: only the cut is a file. */
+  const adjust = (name: string, area?: AreaShares) =>
+    slots.store('a', { whole: 'https://older-whole', cut: new File([], `${name}-cut`), ...(area && { area }) })
+  const adjustedImage = (name: string) => ({ default: 'https://older-whole', thumbnail: `https://${name}-cut` })
+
+  it('sends only the new cut of a stored image, with its picture, and keeps the whole one', async () => {
+    adjust('new', area)
+    expect(slots.get('a')).toEqual({ status: 'uploading', pending: 'blob:new-cut' })
+    expect(namesSent()).toEqual([['new-cut']])
+
+    await answer(0)
+    expect(onStored.mock.calls).toStrictEqual([['a', { ...adjustedImage('new'), area }]])
+    expect(slots.get('a')).toEqual({ status: 'idle' })
+  })
+
+  it('sends both files when it has both', async () => {
+    slots.store('a', { whole: new File([], 'photo-whole'), cut: new File([], 'photo-cut'), area })
+    expect(namesSent()).toEqual([['photo-whole', 'photo-cut']])
+
+    await answer(0)
+    expect(onStored.mock.calls).toStrictEqual([['a', { ...storedImage('photo'), area }]])
+  })
+
+  it('does not name an area that nobody chose', async () => {
+    adjust('new')
+    await answer(0)
+    await sending('b', 'photo')
+    await answer(1)
+
+    expect(onStored.mock.calls).toStrictEqual([
+      ['a', adjustedImage('new')],
+      ['b', storedImage('photo')],
+    ])
+  })
+
+  it.each(['ready', 'fails'] as const)('drops a file still being prepared, however that ends: %s', async (end) => {
+    const photo = pick('a', 'photo')
+
+    adjust('new')
+    expect(slots.get('a')).toEqual({ status: 'uploading', pending: 'blob:new-cut' })
+
+    await photo[end]()
+    expect(slots.get('a')).toEqual({ status: 'uploading', pending: 'blob:new-cut' })
+    expect(namesSent()).toEqual([['new-cut']])
+
+    await answer(0)
+    expect(slots.get('a')).toEqual({ status: 'idle' })
+  })
+
+  it.each([
+    ['being sent', sending],
+    ['that failed', failed],
+  ])('takes at once the place of an upload %s, and of the file prepared to replace it', async (_, reachState) => {
+    await reachState('a', 'photo')
+    const newer = pick('a', 'newer')
+
+    adjust('new', area)
+    expect(slots.get('a')).toEqual({ status: 'uploading', pending: 'blob:new-cut' })
+    expect(requests[0].signal.aborted).toBe(true)
+    expect(revokedUrls).toEqual(['blob:photo-cut'])
+
+    await newer.ready()
+    await answer(0)
+    expect(slots.get('a')).toEqual({ status: 'uploading', pending: 'blob:new-cut' })
+    expect(onStored).not.toHaveBeenCalled()
+
+    await answer(1)
+    expect(onStored.mock.calls).toStrictEqual([['a', { ...adjustedImage('new'), area }]])
+  })
+
+  it.each([
+    ['nothing', () => {}],
+    ['an upload being sent', sending],
+    ['a failed upload', failed],
+  ])('forgets that the last file, picked over %s, was damaged', async (_, reachState) => {
+    await reachState('a', 'photo')
+    await pick('a', 'broken').fails()
+
+    adjust('new')
+    expect(slots.get('a')).toEqual({ status: 'uploading', pending: 'blob:new-cut' })
+  })
+
+  it('keeps the cut that failed, and sends it again with its area', async () => {
+    adjust('new', area)
+    await fail(0)
+    expect(readLog()).toEqual([networkError])
+    expect(slots.get('a')).toEqual({ status: 'failed', pending: 'blob:new-cut' })
+    expect(onStored).not.toHaveBeenCalled()
+
+    slots.retry('a')
+    expect(requests[1].images).toEqual(requests[0].images)
+    expect(createdUrls).toEqual(['blob:new-cut'])
+
+    await answer(1)
+    expect(onStored.mock.calls).toStrictEqual([['a', { ...adjustedImage('new'), area }]])
+  })
+
+  it('gives up after 120 s', async () => {
+    adjust('new')
+    await vi.advanceTimersByTimeAsync(119_999)
+    expect(slots.get('a').status).toBe('uploading')
+
+    await vi.advanceTimersByTimeAsync(1)
+    expect(slots.get('a')).toEqual({ status: 'failed', pending: 'blob:new-cut' })
+    expect(requests[0].signal.aborted).toBe(true)
+    expect(readLog()).toHaveLength(1)
+
+    await answer(0)
+    expect(onStored).not.toHaveBeenCalled()
+  })
+
+  it('goes on while a newer file is prepared, and is stored if it ends before', async () => {
+    adjust('new', area)
+    const newer = pick('a', 'newer')
+    expect(slots.get('a')).toEqual({ status: 'uploading', pending: 'blob:new-cut' })
+    expect(requests[0].signal.aborted).toBe(false)
+
+    await answer(0)
+    await newer.ready()
+    await answer(1)
+    expect(onStored.mock.calls).toStrictEqual([
+      ['a', { ...adjustedImage('new'), area }],
+      ['a', storedImage('newer')],
+    ])
+  })
+
+  it.each([
+    ['a newer file', () => sending('a', 'newer'), { status: 'uploading', pending: 'blob:newer-cut' }],
+    ['another adjustment', () => adjust('newer'), { status: 'uploading', pending: 'blob:newer-cut' }],
+    ['forget', () => slots.forget('a'), { status: 'idle' }],
+    ['clear', () => slots.clear(), { status: 'idle' }],
+  ])('is dropped, with its picture, by %s', async (_, moveOn, expected) => {
+    adjust('new', area)
+
+    await moveOn()
+    expect(requests[0].signal.aborted).toBe(true)
+    expect(revokedUrls).toEqual(['blob:new-cut'])
+
+    await answer(0)
+    expect(slots.get('a')).toEqual(expected)
+    expect(onStored).not.toHaveBeenCalled()
   })
 })
 

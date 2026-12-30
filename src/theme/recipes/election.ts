@@ -11,6 +11,7 @@ import {
   voteWeightAnatomy,
 } from '~theme/react-components/anatomy/election'
 import { chosenEdge, solidEdge } from './solidEdge'
+import { touchTarget } from './touchTarget'
 import { link } from './typography'
 
 export const ElectionDescription = defineRecipe({
@@ -329,6 +330,12 @@ const voterWrapper = {
   '&[data-quiet]:not([data-state="checked"])': { color: 'fg.subtle' },
 } satisfies SystemStyleObject
 
+// The button sizes grow to a touch target under `lg`, step by step, so a fixed size has to be said at each step.
+const openerSize = { base: '7', md: '7', lg: '7' } as const
+
+// A button that is only its icon. It keeps its text as its name.
+const iconOnly = { px: '0', '& > span': { display: 'none' } } satisfies SystemStyleObject
+
 export const QuestionChoice = defineSlotRecipe({
   slots: questionChoiceAnatomy,
   base: {
@@ -516,6 +523,37 @@ export const QuestionChoice = defineSlotRecipe({
           '& [data-choice-control]': { gridRow: '2', gridColumn: '1', position: 'static', mt: '0.5' },
           '& > :is([data-choice-body], [data-part="label"])': { gridRow: '2', gridColumn: '2', minW: '0' },
         },
+        // An option and the button beside it, in the option's place in the question's grid: it takes over the card's
+        // rows and top margin, and the card fills it.
+        cell: {
+          position: 'relative',
+          display: 'grid',
+          gridRow: 'span 2',
+          gridTemplateRows: 'subgrid',
+          rowGap: '0',
+          minW: '0',
+          mt: '2.5',
+          '& > [data-layout]': { gridRow: '1 / -1', mt: '0' },
+        },
+        // As large as the picture and over it: inside the card's border and padding. The grid cannot place it, as the
+        // picture has no row of its own without subgrid support.
+        opener: {
+          position: 'absolute',
+          top: '[calc({borderWidths.hairline} + {spacing.2})]',
+          insetX: '[calc({borderWidths.hairline} + {spacing.2})]',
+          aspectRatio: 'landscape',
+          pointerEvents: 'none',
+        },
+        openerButton: {
+          position: 'absolute',
+          bottom: '1.5',
+          right: '1.5',
+          pointerEvents: 'auto',
+          h: openerSize,
+          minW: openerSize,
+          // Not the whole `touchTarget`, whose `position` would take the button out of its corner.
+          _before: touchTarget._before,
+        },
       },
     },
     // In the editor the texts are fields (`size='text'`): the card's padding above and below them is theirs to press,
@@ -531,6 +569,18 @@ export const QuestionChoice = defineSlotRecipe({
         },
         label: { fontSize: { base: 'lg', md: 'md', lg: 'sm' } },
         description: { fontSize: { base: 'lg', md: 'md', lg: 'xs' } },
+        // The buttons over the picture stay on one line: on one too narrow for them they give up their texts, the one of
+        // "Change" first. The widths are what the longest language needs, with the larger buttons there are under `lg`
+        // and with the ones from it. In `rem`, as larger texts need more.
+        skeleton: { containerType: 'inline-size' },
+        adjustButton: {
+          lgDown: { '@container (max-width: 16.5rem)': iconOnly },
+          lg: { '@container (max-width: 13.25rem)': iconOnly },
+        },
+        changeButton: {
+          lgDown: { '@container (max-width: 20.5rem)': iconOnly },
+          lg: { '@container (max-width: 17.5rem)': iconOnly },
+        },
       },
     },
   ],

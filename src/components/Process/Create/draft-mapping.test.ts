@@ -69,6 +69,60 @@ describe('toOptionImage', () => {
       expect(toOptionImage(raw)).toBeUndefined()
     }
   )
+
+  describe('the area that was chosen', () => {
+    const area = { x: 0.125, y: 0, width: 0.5, height: 0.6667 }
+
+    it.each([
+      ['as it was stored', area, area],
+      ['the whole image', { x: 0, y: 0, width: 1, height: 1 }, { x: 0, y: 0, width: 1, height: 1 }],
+      [
+        'one that the rounding took out of the image',
+        { x: 0.3334, y: 0.5001, width: 0.6667, height: 0.5 },
+        { x: 0.3334, y: 0.5001, width: 0.6667, height: 0.5 },
+      ],
+      ['without what is not part of it', { ...area, zoom: 2 }, area],
+    ])('is read: %s', (_, stored, read) => {
+      expect(toOptionImage({ default: whole, thumbnail: cut, area: stored })).toStrictEqual({
+        default: whole,
+        thumbnail: cut,
+        area: read,
+      })
+    })
+
+    it.each([
+      ['not an object', 'left'],
+      ['null', null],
+      ['a list', [0, 0, 1, 1]],
+      ['empty', {}],
+      ['without a side', { x: 0, y: 0, width: 1 }],
+      ['with a side as a text', { ...area, width: '0.5' }],
+      ['with a side that is null', { ...area, x: null }],
+      ['with a side that is not a number', { ...area, y: NaN }],
+      ['endless', { ...area, height: Infinity }],
+      ['left of the image', { ...area, x: -0.01 }],
+      ['above the image', { ...area, y: -0.01 }],
+      ['without width', { ...area, width: 0 }],
+      ['without height', { ...area, height: 0 }],
+      ['inside out', { ...area, width: -0.5 }],
+      ['past the right edge', { ...area, x: 0.502 }],
+      ['past the bottom edge', { ...area, y: 0.3353 }],
+      ['in pixels', { x: 100, y: 0, width: 800, height: 600 }],
+    ])('is left out, and the image is read all the same, when it is %s', (_, stored) => {
+      expect(toOptionImage({ default: whole, thumbnail: cut, area: stored })).toStrictEqual({
+        default: whole,
+        thumbnail: cut,
+      })
+    })
+
+    // Nothing shows it then
+    it.each([
+      ['a cut', { default: whole, area }, { default: whole }],
+      ['a whole image', { thumbnail: cut, area }, { default: cut }],
+    ])('is left out without %s', (_, raw, image) => {
+      expect(toOptionImage(raw)).toStrictEqual(image)
+    })
+  })
 })
 
 describe('votingProcessToForm', () => {

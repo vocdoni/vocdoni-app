@@ -476,7 +476,20 @@
       "btn_watch": "Programa una trucada"
     }
   },
+  "image_adjust": {
+    "description": "Arrossega la imatge i amplia-la. A la votació es veurà el que quedi dins del marc.",
+    "load_failed": "No s'ha pogut carregar la imatge.",
+    "reset": "Restableix",
+    "save": "Desa",
+    "stage": "Imatge dins del marc. Fletxes per moure-la, més i menys per ampliar-la.",
+    "title": "Ajusta la imatge",
+    "too_small": "Aquesta imatge és massa petita per ampliar-la.",
+    "zoom": "Ampliació",
+    "zoom_in": "Amplia",
+    "zoom_out": "Allunya"
+  },
   "image_upload": {
+    "adjust": "Ajusta",
     "alt": "Imatge de l'opció {{number}}",
     "change": "Canvia",
     "drop": "Deixa-la aquí",
@@ -2332,6 +2345,14 @@
       "session_expired": "La sessió ha caducat. Torna a identificar-te.",
       "terms": "He llegit i accepto les <terms>condicions</terms> i la <privacy>política de privacitat</privacy>.",
       "terms_required": "Accepta les condicions per continuar."
+    },
+    "image": {
+      "enlarge": "Amplia",
+      "enlarged": "Imatge ampliada. Desplaça't per veure-la tota.",
+      "load_failed": "No s'ha pogut carregar la imatge.",
+      "open": "Mostra la imatge sencera de {{option}}",
+      "reduce": "Redueix",
+      "whole": "Imatge sencera de {{option}}"
     },
     "language": {
       "cancel": "Continua votant",

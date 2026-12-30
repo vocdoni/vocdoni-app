@@ -1,4 +1,4 @@
-import { Box, chakra, Text, useSlotRecipe, VisuallyHidden } from '@chakra-ui/react'
+import { Box, chakra, Icon, IconButton, Text, useSlotRecipe, VisuallyHidden } from '@chakra-ui/react'
 import {
   composeComponents,
   defineComponent,
@@ -7,14 +7,25 @@ import {
   type ComponentsPartialDefinition,
 } from '@vocdoni/react-components'
 import { BallotType, questionSelectionRange, tryInferQuestionBallotType } from '@vocdoni/ballot'
-import { createContext, useContext, useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Markdown } from '~components/ui/Markdown'
 import { RankBadge } from '~components/ui/RankBadge'
+import { WholeImageIcon } from '~theme/icons'
 import { uiScaffoldComponents } from '~theme/react-components'
 import { ChoiceCard } from '~theme/react-components/election'
 import { useVoterFlow } from './flow-context'
+import { WholeImageDialog } from './parts/WholeImageDialog'
 import { clearFormAnswer } from './use-owned-answers'
 import { approvalCap, blankPick } from './voter-flow'
 
@@ -62,13 +73,68 @@ const VoterChoice = (props: ChoiceProps) => {
     if (checked) props.onSelect(true)
     else if (deselectable) clearFormAnswer(form, index)
   }) as ChoiceProps['onSelect']
-  return (
+  const card = (
     <ChoiceCard
       {...props}
       context='voter'
       deselectable={deselectable}
       onSelect={props.controlType === 'radio' ? onSelect : props.onSelect}
     />
+  )
+  const wholeImage = props.image?.default ?? props.image?.thumbnail
+  if (!wholeImage) return card
+  return (
+    <WithWholeImage src={wholeImage} option={props.label} description={props.description}>
+      {card}
+    </WithWholeImage>
+  )
+}
+
+/**
+ * An option's card and, over the corner of its image, the button that shows it whole. The button is beside the card's
+ * label, not in it, so it is not part of the option's name and pressing it chooses nothing.
+ */
+const WithWholeImage = ({
+  src,
+  option,
+  description,
+  children,
+}: {
+  src: string
+  option: string
+  description?: string
+  children: ReactNode
+}) => {
+  const { t } = useTranslation()
+  const styles = useSlotRecipe({ key: 'QuestionChoice' })({ layout: 'grid', context: 'voter' })
+  const [isOpen, setIsOpen] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  return (
+    <Box css={styles.cell}>
+      {children}
+      <Box css={styles.opener}>
+        <IconButton
+          ref={buttonRef}
+          aria-label={t('voter.image.open', { defaultValue: 'Show the whole image of {{option}}', option })}
+          aria-haspopup='dialog'
+          size='xs'
+          variant='over-media'
+          css={styles.openerButton}
+          onClick={() => setIsOpen(true)}
+        >
+          <Icon as={WholeImageIcon} />
+        </IconButton>
+      </Box>
+      {isOpen && (
+        <WholeImageDialog
+          src={src}
+          option={option}
+          description={description}
+          finalFocusEl={() => buttonRef.current}
+          onClose={() => setIsOpen(false)}
+        />
+      )}
+    </Box>
   )
 }
 

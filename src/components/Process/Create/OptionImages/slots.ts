@@ -1,3 +1,4 @@
+import type { AreaShares } from '~utils/images/geometry'
 import { DamagedImageError, type PreparedOptionImage } from '~utils/images/prepare'
 import type { OptionImage } from '../common'
 
@@ -13,8 +14,16 @@ export type Slot = {
 
 export type ImageSlots = ReturnType<typeof createImageSlots>
 
+/** What a slot sends. `whole` is a file, or the URL of the one stored when only its cut changes. */
+export type ImageFiles = {
+  whole: Blob | string
+  cut: Blob
+  /** The part of `whole` that `cut` shows. Only when a person chose it. */
+  area?: AreaShares
+}
+
 /** A prepared image. It is being sent while it has a `request`, and has failed when it has none. */
-type Attempt = { images: PreparedOptionImage; cutUrl: string; request?: AbortController }
+type Attempt = { files: ImageFiles; cutUrl: string; request?: AbortController }
 
 /** What a slot holds. The last file picked does not touch the attempt before it until it is ready to replace it. */
 type State = {
@@ -53,7 +62,7 @@ export const createImageSlots = ({
   prepare: (file: File) => Promise<PreparedOptionImage>
   /** Stores the images and answers with their URLs, in the same order. */
   send: (images: Blob[], signal: AbortSignal) => Promise<string[]>
-  onStored: (slot: string, image: Required<OptionImage>) => void
+  onStored: (slot: string, image: OptionImage & { thumbnail: string }) => void
 }) => {
   const held = new Map<string, { state: State; shown: Slot }>()
   const listeners = new Set<() => void>()
@@ -106,22 +115,28 @@ export const createImageSlots = ({
     }
   }
 
-  const upload = (slot: string, { images, cutUrl }: Attempt) => {
+  const upload = (slot: string, { files, cutUrl }: Attempt) => {
+    const { whole, cut, area } = files
+    const isWholeStored = typeof whole === 'string'
     const request = new AbortController()
-    change(slot, { attempt: { images, cutUrl, request } })
+    change(slot, { attempt: { files, cutUrl, request } })
     follow(slot, request, {
-      run: () => inTime(send([images.whole, images.cut], request.signal)),
-      done: ([whole, cut]) => {
+      run: () => inTime(send(isWholeStored ? [cut] : [whole, cut], request.signal)),
+      done: (urls) => {
+        const [storedWhole, storedCut] = isWholeStored ? [whole, urls[0]] : urls
         // First, or the option would have for a moment neither an upload nor an image
-        onStored(slot, { default: whole, thumbnail: cut })
+        onStored(slot, { default: storedWhole, thumbnail: storedCut, ...(area && { area }) })
         change(slot, { ...stateOf(slot), attempt: undefined })
       },
       failed: (error) => {
         console.error('Error uploading image:', error)
-        change(slot, { ...stateOf(slot), attempt: { images, cutUrl } })
+        change(slot, { ...stateOf(slot), attempt: { files, cutUrl } })
       },
     })
   }
+
+  const store = (slot: string, files: ImageFiles): void =>
+    upload(slot, { files, cutUrl: URL.createObjectURL(files.cut) })
 
   return {
     get,
@@ -138,13 +153,16 @@ export const createImageSlots = ({
       change(slot, { attempt: stateOf(slot).attempt, preparing })
       follow(slot, preparing, {
         run: () => prepare(file),
-        done: (images) => upload(slot, { images, cutUrl: URL.createObjectURL(images.cut) }),
+        done: (files) => store(slot, files),
         failed: (error) => {
           if (!(error instanceof DamagedImageError)) console.error('Error preparing image:', error)
           change(slot, { attempt: stateOf(slot).attempt, damaged: true })
         },
       })
     },
+
+    /** Takes the place of whatever the slot had, a file still being prepared included, and sends. */
+    store,
 
     retry: (slot: string): void => {
       if (get(slot).status === 'failed') upload(slot, stateOf(slot).attempt)

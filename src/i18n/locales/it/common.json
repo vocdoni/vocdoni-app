@@ -476,7 +476,20 @@
       "btn_watch": "Prenota una chiamata"
     }
   },
+  "image_adjust": {
+    "description": "Trascina l’immagine e ingrandiscila. I votanti vedranno ciò che resta dentro il riquadro.",
+    "load_failed": "Impossibile visualizzare l’immagine.",
+    "reset": "Reimposta",
+    "save": "Salva",
+    "stage": "Immagine dentro il riquadro. Frecce per spostarla, più e meno per lo zoom.",
+    "title": "Regola l’immagine",
+    "too_small": "Questa immagine è troppo piccola per ingrandirla.",
+    "zoom": "Zoom",
+    "zoom_in": "Aumenta lo zoom",
+    "zoom_out": "Riduci lo zoom"
+  },
   "image_upload": {
+    "adjust": "Regola",
     "alt": "Immagine dell’opzione {{number}}",
     "change": "Cambia",
     "drop": "Rilasciala qui",
@@ -2332,6 +2345,14 @@
       "session_expired": "La sessione è scaduta. Identificati di nuovo.",
       "terms": "Ho letto e accetto le <terms>condizioni</terms> e l'<privacy>informativa sulla privacy</privacy>.",
       "terms_required": "Accetta le condizioni per continuare."
+    },
+    "image": {
+      "enlarge": "Ingrandisci",
+      "enlarged": "Immagine ingrandita. Scorri per vederla tutta.",
+      "load_failed": "Impossibile visualizzare l’immagine.",
+      "open": "Mostra l’immagine intera di {{option}}",
+      "reduce": "Riduci",
+      "whole": "Immagine intera di {{option}}"
     },
     "language": {
       "cancel": "Continua a votare",

@@ -1110,6 +1110,8 @@ const ProcessCreateView = () => {
         >
           <Box
             flex={1}
+            // Or the bar's buttons, wider than a phone in some languages, would widen the questions under it
+            minW='0'
             marginRight={showSidebar ? { base: '0', md: 'dashboard.panel' } : '0'}
             transition='[margin-right {durations.slow}]'
             display='flex'

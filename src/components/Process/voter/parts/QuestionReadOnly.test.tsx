@@ -1,5 +1,8 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { ComponentsProvider } from '@vocdoni/react-components'
 import { renderWithFlow, testElection, testFacts, testFlow, testRoom } from '../test-flow'
+import { VOTER_COMPONENTS } from '../voter-components'
 import { initialVoterState, type RoomCast } from '../voter-flow'
 import type { QuestionState } from '~utils/vote-state'
 import { QuestionReadOnly } from './QuestionReadOnly'
@@ -89,6 +92,37 @@ describe('QuestionReadOnly, its options', () => {
     }
     const [image] = cards.filter((card) => card.querySelector('img'))
     expect(image.querySelector('[data-choice-media] img')).not.toBeNull()
+  })
+
+  it('lets the whole image be opened: only its options are unavailable, not what is beside them', async () => {
+    const pictured = testElection({
+      ...election,
+      questions: [
+        {
+          ...election.questions[0],
+          choices: [
+            { title: { default: 'Pictured' }, value: 0, meta: { image: { default: 'https://example.com/a.jpg' } } },
+            { title: { default: 'Plain' }, value: 1 },
+          ],
+        },
+        election.questions[1],
+      ],
+    })
+    renderWithFlow(
+      <ComponentsProvider components={VOTER_COMPONENTS}>
+        <QuestionReadOnly index={0} />
+      </ComponentsProvider>,
+      testFlow({ election: pictured, facts: testFacts({ room: testRoom(['paused', 'open']) }) })
+    )
+
+    for (const option of screen.getAllByRole('radio')) expect(option).toBeDisabled()
+    const opener = screen.getByRole('button', { name: 'Show the whole image of Pictured' })
+    expect(opener).toBeEnabled()
+    // `aria-disabled` reaches everything inside the element that has it
+    expect(opener.closest('[aria-disabled], [data-disabled]')).toBeNull()
+
+    await userEvent.click(opener)
+    expect(screen.getByRole('dialog', { name: 'Pictured' })).toBeInTheDocument()
   })
 
   it('gives every list option its control and body hooks', () => {

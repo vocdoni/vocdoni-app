@@ -1,4 +1,5 @@
 import { parse } from 'date-fns'
+import type { AreaShares } from '~utils/images/geometry'
 import { CensusTypes } from '../Census/CensusType'
 import { TwoFAMethod } from './VoterAuthentication/utils'
 
@@ -19,7 +20,12 @@ export enum SelectorTypes {
 }
 
 /** An option's image as stored in `metadata.choices`. One saved before there were two sizes has only `default`. */
-export type OptionImage = { default: string; thumbnail?: string }
+export type OptionImage = {
+  default: string
+  thumbnail?: string
+  /** The part of `default` that `thumbnail` shows. Only when a person chose it. */
+  area?: AreaShares
+}
 
 export interface Option {
   option: string

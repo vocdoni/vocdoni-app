@@ -39,6 +39,8 @@ export const Dialog = defineSlotRecipe({
           mdDown: {
             '--dialog-base-margin': '0',
             mx: '0',
+            // A sheet taller than the screen would otherwise overflow it at the top, where it cannot be scrolled to
+            mt: 'auto',
             maxW: 'full',
             borderBottomRadius: 'none',
             borderTopRadius: 'xl',
@@ -59,6 +61,17 @@ export const Dialog = defineSlotRecipe({
           borderRadius: { base: 'none', md: 'l3' },
           overflow: 'hidden',
         },
+      },
+      // A dialog around a picture (`PictureView`): as tall as the screen allows, and the picture takes what the header
+      // leaves.
+      picture: {
+        content: {
+          maxW: '2xl',
+          minH: { base: '[calc(100dvh - {spacing.16})]', md: '[calc(100dvh - {spacing.20})]' },
+        },
+        // Whatever the picture is called: clear of the close button, and never wider than the dialog.
+        title: { pe: '8', wordBreak: 'break-word' },
+        body: { display: 'flex', flexDirection: 'column', px: { base: '4', md: '6' }, pb: { base: '4', md: '6' } },
       },
     },
   },

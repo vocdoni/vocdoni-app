@@ -130,7 +130,7 @@ export const QuestionReadOnly = ({
       ) : null}
       {!result && (
         <Box css={styles.container}>
-          <Box role='group' aria-labelledby={titleId} aria-disabled css={styles.stack}>
+          <Box role='group' aria-labelledby={titleId} css={styles.stack}>
             {visibleChoices(question.choices).map((choice) => (
               <QuestionChoice
                 key={choice.value}

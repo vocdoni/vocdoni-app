@@ -125,6 +125,78 @@ describe('QuestionChoice with an image, in the editor and for the voter', () => 
   })
 })
 
+describe('QuestionChoice, the buttons over the picture in the editor', () => {
+  type Rules = Record<string, any>
+  const choice = system.sva(system.getSlotRecipe('QuestionChoice'))
+  const slots = (context: 'editor' | 'voter', layout: 'grid' | 'list') => choice({ context, layout }) as Rules
+  const editor = slots('editor', 'grid')
+  /** Under which widths of the picture a button is only its icon: up to `lg`, and from it. */
+  const stepsOf = (slot: string) =>
+    [...JSON.stringify(editor[slot]).matchAll(/@container \(max-width: ([\d.]+)rem\)/g)].map(([, rem]) => Number(rem))
+
+  it('measures the picture, and only the one of the editor', () => {
+    expect(editor.skeleton['@layer recipes'].containerType).toBe('inline-size')
+    for (const other of [slots('voter', 'grid'), slots('voter', 'list'), slots('editor', 'list')]) {
+      expect(other.skeleton['@layer recipes'].containerType).toBeUndefined()
+      for (const slot of ['adjustButton', 'changeButton']) expect(other[slot] ?? {}).toEqual({})
+    }
+  })
+
+  it('takes the text off “Change” before “Adjust”', () => {
+    const [change, adjust] = [stepsOf('changeButton'), stepsOf('adjustButton')]
+    expect(change).toHaveLength(2)
+    expect(adjust).toHaveLength(2)
+    adjust.forEach((step, index) => expect(step).toBeLessThan(change[index]))
+  })
+})
+
+describe('QuestionChoice, the button over the picture of an option', () => {
+  type Rules = Record<string, any>
+  const choice = system.sva(system.getSlotRecipe('QuestionChoice'))
+  const slots = (context: 'editor' | 'voter', layout: 'grid' | 'list') => choice({ context, layout }) as Rules
+  const { cell, opener, openerButton } = slots('voter', 'grid')
+
+  it("is the voter's card's alone", () => {
+    for (const [context, layout] of [
+      ['editor', 'grid'],
+      ['voter', 'list'],
+    ] as const) {
+      const other = slots(context, layout)
+      for (const slot of ['cell', 'opener', 'openerButton']) expect(other[slot] ?? {}).toEqual({})
+    }
+  })
+
+  it("puts the option's cell where its label was in the grid, with its top margin", () => {
+    const rules = cell['@layer recipes']
+    expect(rules).toMatchObject({
+      position: 'relative',
+      gridRow: 'span 2',
+      gridTemplateRows: 'subgrid',
+      marginTop: 'var(--chakra-spacing-2\\.5)',
+    })
+    expect(rules['& > [data-layout]']).toMatchObject({ gridRow: '1 / -1', marginTop: 'var(--chakra-spacing-0)' })
+  })
+
+  it('lets a press on the picture through to the option, but for the button', () => {
+    expect(opener['@layer recipes'].pointerEvents).toBe('none')
+    expect(openerButton['@layer recipes'].pointerEvents).toBe('auto')
+  })
+
+  it('is 28px at every width, over the sizes of a button, and takes a tap of 44px', () => {
+    const button = system.cva(system.getRecipe('button'))({ size: 'xs', variant: 'over-media' })
+    const rules = (system.css(button as Rules, openerButton) as Rules)['@layer recipes']
+    const steps = Object.keys(rules).filter((key) => key.startsWith('@media') && rules[key].height)
+    expect(steps).not.toHaveLength(0)
+    for (const step of [rules, ...steps.map((key) => rules[key])]) {
+      expect(step).toMatchObject({ height: 'var(--chakra-sizes-7)', minWidth: 'var(--chakra-sizes-7)' })
+    }
+    expect(rules['&::before']).toMatchObject({
+      position: 'absolute',
+      inset: 'calc((100% - var(--chakra-sizes-control-touch)) / 2)',
+    })
+  })
+})
+
 describe('QuestionsTypeBadge recipe', () => {
   it('is a ringed tag, not a filled pill', () => {
     expect(QuestionsTypeBadge.base.box.borderColor).toBe('border.emphasized')

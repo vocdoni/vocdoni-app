@@ -5,6 +5,8 @@ import { contrastRatio, INK, minContrast, PALETTE_SLOTS, solidHoverColor } from 
 import { DashboardContents as dashboardContents } from './recipes/dashboard'
 import { dragHandle } from './recipes/dragHandle'
 import { ConfirmModal } from './recipes/confirmModal'
+import { ImageStage } from './recipes/imageStage'
+import { PictureView } from './recipes/pictureView'
 import { VideoPreview } from './recipes/videoPreview'
 import { recipes, slotRecipes } from './recipes'
 import { StepProgress, StepRail } from './recipes/steps'
@@ -127,6 +129,8 @@ const ALL_RECIPES: Record<string, unknown> = {
   receiptCodes: ReceiptCodes,
   agendaList: AgendaList,
   VideoPreview,
+  PictureView,
+  ImageStage,
 }
 
 const isTokenPath = (value: string) => /^[a-zA-Z][\w-]*(\.[\w-]+)+$/.test(value)

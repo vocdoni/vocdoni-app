@@ -352,6 +352,12 @@ const sizes = defineTokens.sizes({
     dialog: { value: '820px' },
     step: { value: '22rem' },
   },
+  // The height of the area where an image is moved behind its frame (recipe `imageStage`), below `md` and from it. What
+  // is taken from the screen is the rest of the dialog, so that all of it fits for as long as the stage can shrink.
+  stage: {
+    DEFAULT: { value: 'clamp(9rem, 100dvh - 17.5rem, 20rem)' },
+    tablet: { value: 'clamp(9rem, 100dvh - 19rem, 23.75rem)' },
+  },
   voting: {
     sidebar: { value: '320px' },
     contents: {

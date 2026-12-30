@@ -476,7 +476,20 @@
       "btn_watch": "Marcar uma chamada"
     }
   },
+  "image_adjust": {
+    "description": "Arrasta a imagem e amplia-a. Os votantes vão ver o que ficar dentro da moldura.",
+    "load_failed": "Não foi possível mostrar a imagem.",
+    "reset": "Repor",
+    "save": "Guardar",
+    "stage": "Imagem dentro da moldura. Setas para a mover, mais e menos para a aproximar ou afastar.",
+    "title": "Ajustar a imagem",
+    "too_small": "Esta imagem é demasiado pequena para a ampliar.",
+    "zoom": "Zoom",
+    "zoom_in": "Aproximar",
+    "zoom_out": "Afastar"
+  },
   "image_upload": {
+    "adjust": "Ajustar",
     "alt": "Imagem da opção {{number}}",
     "change": "Alterar",
     "drop": "Larga a imagem aqui",
@@ -2332,6 +2345,14 @@
       "session_expired": "A sessão expirou. Identifica-te de novo.",
       "terms": "Li e aceito as <terms>condições</terms> e a <privacy>política de privacidade</privacy>.",
       "terms_required": "Aceita as condições para continuar."
+    },
+    "image": {
+      "enlarge": "Ampliar",
+      "enlarged": "Imagem ampliada. Desliza para a veres toda.",
+      "load_failed": "Não foi possível mostrar a imagem.",
+      "open": "Mostrar a imagem inteira de {{option}}",
+      "reduce": "Reduzir",
+      "whole": "Imagem inteira de {{option}}"
     },
     "language": {
       "cancel": "Continuar a votar",

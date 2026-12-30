@@ -471,7 +471,20 @@
       "btn_watch": "Antolatu dei bat"
     }
   },
+  "image_adjust": {
+    "description": "Arrastatu irudia eta handitu. Botogileek markoaren barruan dagoena ikusiko dute.",
+    "load_failed": "Ezin izan da irudia kargatu.",
+    "reset": "Berrezarri",
+    "save": "Gorde",
+    "stage": "Irudia markoaren barruan. Geziek mugitzen dute; plus eta minus teklek hurbildu eta urruntzen dute.",
+    "title": "Doitu irudia",
+    "too_small": "Irudi hau txikiegia da handitzeko.",
+    "zoom": "Zooma",
+    "zoom_in": "Hurbildu",
+    "zoom_out": "Urrundu"
+  },
   "image_upload": {
+    "adjust": "Doitu",
     "alt": "{{number}}. aukeraren irudia",
     "change": "Aldatu",
     "drop": "Jaregin hemen",
@@ -2254,6 +2267,14 @@
       "session_expired": "Saioa iraungi da. Identifikatu berriro.",
       "terms": "<terms>Baldintzak</terms> eta <privacy>pribatutasun-politika</privacy> irakurri eta onartzen ditut.",
       "terms_required": "Onartu baldintzak jarraitzeko."
+    },
+    "image": {
+      "enlarge": "Handitu",
+      "enlarged": "Irudi handitua. Korritu osorik ikusteko.",
+      "load_failed": "Ezin izan da irudia kargatu.",
+      "open": "Erakutsi {{option}} aukeraren irudi osoa",
+      "reduce": "Txikitu",
+      "whole": "{{option}} aukeraren irudi osoa"
     },
     "language": {
       "cancel": "Jarraitu bozkatzen",

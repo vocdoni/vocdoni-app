@@ -64,6 +64,11 @@ describe('responsive controls', () => {
     expect(center.content.mdDown).toMatchObject({ maxW: 'full', borderTopRadius: 'xl', mx: '0' })
     expect(system.token('radii.xl')).toBe('12px')
   })
+
+  it('keeps the top of a sheet within reach when it is taller than the screen', () => {
+    const { content } = Dialog.variants?.placement?.center as { content: { mdDown: Record<string, unknown> } }
+    expect(content.mdDown.mt).toBe('auto')
+  })
 })
 
 describe('responsive text styles', () => {

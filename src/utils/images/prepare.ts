@@ -62,8 +62,8 @@ const encode = (canvas: HTMLCanvasElement, type: 'image/png' | 'image/jpeg') =>
   )
 
 /** An area of the image as a new file: a PNG when something shows through, else the lighter of PNG and JPEG. */
-const exportArea = async (image: HTMLImageElement, area: Area, max: number) => {
-  const context = paintByHalves(image, area, fitWithin(area, max))
+const exportArea = async (image: HTMLImageElement, area: Area, size: Size) => {
+  const context = paintByHalves(image, area, size)
   try {
     const png = await encode(context.canvas, 'image/png')
     if (!isOpaque(context)) return png
@@ -91,11 +91,21 @@ const withImage = async <T>(file: Blob, use: (image: HTMLImageElement, size: Siz
   }
 }
 
+const exportWithin = (image: HTMLImageElement, area: Area, max: number) => exportArea(image, area, fitWithin(area, max))
+
 export const prepareOptionImage = (file: Blob): Promise<PreparedOptionImage> =>
   withImage(file, async (image, size) => ({
-    whole: await exportArea(image, wholeArea(size), WHOLE_MAX),
-    cut: await exportArea(image, automaticCut(size, OPTION_IMAGE_RATIO), CUT_MAX),
+    whole: await exportWithin(image, wholeArea(size), WHOLE_MAX),
+    cut: await exportWithin(image, automaticCut(size, OPTION_IMAGE_RATIO), CUT_MAX),
   }))
 
+/** The cut of `area`, in pixels of the image as it is seen (EXIF applied), at most 800 px wide. */
+export const prepareCut = (image: Blob, area: Area): Promise<Blob> => {
+  // The height comes from the width: each side rounded alone could be a pixel away from the ratio
+  const width = Math.min(CUT_MAX, Math.round(area.width))
+  const size = { width, height: Math.round(width / OPTION_IMAGE_RATIO) }
+  return withImage(image, (element) => exportArea(element, area, size))
+}
+
 export const prepareLogo = (file: Blob): Promise<Blob> =>
-  withImage(file, (image, size) => exportArea(image, wholeArea(size), LOGO_MAX))
+  withImage(file, (image, size) => exportWithin(image, wholeArea(size), LOGO_MAX))
