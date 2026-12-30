@@ -36,6 +36,7 @@ import { input, switchRecipe, textarea } from './form'
 import { listSlotRecipe } from './list'
 import { Menu } from './menu'
 import { NativeSelect } from './nativeSelect'
+import { NumberInput } from './numberInput'
 import { OrganizationDescription, OrganizationImage, OrganizationName } from './organization'
 import { Pagination, PaginationButton } from './pagination'
 import { PinInput } from './pinInput'
@@ -108,6 +109,7 @@ export const slotRecipes: Record<string, SlotRecipeDefinition> = {
   list: listSlotRecipe,
   menu: Menu,
   nativeSelect: NativeSelect,
+  numberInput: NumberInput,
   pinInput: PinInput,
   popover: Popover,
   progress: Progress,
