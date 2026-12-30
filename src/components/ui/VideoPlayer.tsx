@@ -88,12 +88,15 @@ export const VideoPlayer = ({ title, preview, playing, onPlay, onPause, ...props
     )
   }
 
-  // If the player chunk fails to load, the video stays reachable by its link.
+  // If the player chunk fails to load, the video stays reachable by its link. The scheme is optional when written,
+  // so without one the link would resolve inside the app.
+  const href = props.src && (/^https?:\/\//i.test(props.src) ? props.src : `https://${props.src}`)
+
   return (
     <ErrorBoundary
       fallback={
-        props.src ? (
-          <Link href={props.src} target='_blank' rel='noreferrer'>
+        href ? (
+          <Link href={href} target='_blank' rel='noreferrer'>
             {title}
           </Link>
         ) : null

@@ -20,4 +20,11 @@ describe('VideoPlayer when the player chunk fails to load', () => {
     expect(link).toHaveAttribute('href', 'https://example.test/live')
     expect(screen.getByText('sibling')).toBeInTheDocument()
   })
+
+  it('links to a video written without its scheme on https', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<VideoPlayer src='youtu.be/x' title='Board election' />)
+
+    expect(await screen.findByRole('link', { name: 'Board election' })).toHaveAttribute('href', 'https://youtu.be/x')
+  })
 })
