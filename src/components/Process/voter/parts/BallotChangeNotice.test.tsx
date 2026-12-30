@@ -50,6 +50,19 @@ describe('BallotChangeNotice', () => {
     expect(screen.getByTestId('text-changed')).toBeInTheDocument()
   })
 
+  it('reads a description without its markdown, with what changed in bold', () => {
+    const described = (text: string) => testElection({ description: { default: text } })
+    flow = testFlow({ election: described('Read the **report** first.') })
+    const { rerender } = render(ui, { wrapper: Wrapper })
+    flow = testFlow({ election: described('Read the **annual report** first.') })
+    rerender(ui)
+
+    const notice = screen.getByTestId('ballot-changed')
+    expect(notice.querySelector('del')).toHaveTextContent(/^Read the report first\.$/)
+    expect(notice.querySelector('ins')).toHaveTextContent(/^Read the annual report first\.$/)
+    expect(notice.querySelector('b')).toHaveTextContent('annual')
+  })
+
   it('takes in a correction read off the ballot without a notice', () => {
     flow = testFlow({ screen: { kind: 'voted' } })
     const { rerender } = render(ui, { wrapper: Wrapper })

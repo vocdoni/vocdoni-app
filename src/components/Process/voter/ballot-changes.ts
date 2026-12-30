@@ -129,3 +129,20 @@ export const ballotImageChanges = (
 export const ballotEditedAt = (election: VotingProcessResponse): string | undefined =>
   // Cast until the published SDK types `contentUpdatedAt` (isdk#80); then read it off the response type.
   (election as VotingProcessResponse & { contentUpdatedAt?: string }).contentUpdatedAt || undefined
+
+/**
+ * The new text cut in three, the middle being what changed: the words between the first and the last that differ. Empty
+ * when words were only taken out.
+ */
+export const changedWords = (before: string, after: string): [string, string, string] => {
+  const was = before.split(/(\s+)/)
+  const now = after.split(/(\s+)/)
+  const shortest = Math.min(was.length, now.length)
+  let start = 0
+  while (start < shortest && was[start] === now[start]) start++
+  let end = 0
+  while (end < shortest - start && was[was.length - 1 - end] === now[now.length - 1 - end]) end++
+  return [now.slice(0, start), now.slice(start, now.length - end), now.slice(now.length - end)].map((part) =>
+    part.join('')
+  ) as [string, string, string]
+}

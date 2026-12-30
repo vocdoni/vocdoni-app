@@ -5,7 +5,6 @@ import { StaticLegalNotice } from '~components/Layout/LegalNotice'
 import { VoterShell, type VoterShellColumn } from '~components/ui/VoterShell'
 import { useVoterFlow } from './flow-context'
 import { textOf } from './format'
-import { BALLOT_SCREENS } from './ballot-change-context'
 import { ballotEditedAt } from './ballot-changes'
 import { BallotChangeNotice, BallotEditedNote } from './parts/BallotChangeNotice'
 import { DroppedAnswersNotice } from './parts/DroppedAnswersNotice'
@@ -140,7 +139,7 @@ export const VoterView = ({ publicLanguageLinks }: { publicLanguageLinks?: Recor
       name={brand.name}
       logo={brand.logo ? <VoterBrandLogo src={brand.logo} name={brand.name} /> : undefined}
       actions={<VoterTopActions publicLanguageLinks={publicLanguageLinks} />}
-      head={room ? { title, status } : undefined}
+      head={room ? { title, status, note: <BallotEditedNote at={ballotEditedAt(election)} /> } : undefined}
       progress={room ? <RoomStepProgress /> : undefined}
       rail={
         // The summary is a centred column: the head without the agenda.
@@ -155,7 +154,6 @@ export const VoterView = ({ publicLanguageLinks }: { publicLanguageLinks?: Recor
       column={columnOf(screen)}
       credit={{ text: t('voter.credit.text'), brand: t('voter.credit.brand'), links: <VoterLegalLinks /> }}
     >
-      {BALLOT_SCREENS.has(screen.kind) && <BallotEditedNote at={ballotEditedAt(election)} />}
       <BallotChangeNotice />
       <DroppedAnswersNotice />
       <Screen screen={screen} />

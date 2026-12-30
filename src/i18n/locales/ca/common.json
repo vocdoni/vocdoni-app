@@ -2317,10 +2317,11 @@
       "answers_kept": "Les respostes es mantenen.",
       "before": "Abans",
       "edited": "Modificat",
+      "empty": "(buit)",
       "note": "Modificada el {{date, datetime}}",
       "ok": "Entesos",
       "title_one": "S'ha corregit {{count}} element de la papereta",
-      "title_many": "S'han corregit {{count}} textos de la papereta",
+      "title_many": "S'han corregit {{count}} elements de la papereta",
       "title_other": "S'han corregit {{count}} elements de la papereta",
       "where": {
         "choice": "Pregunta {{number}}, una opció",

@@ -22,7 +22,7 @@ export const IdentifyIntro = ({ help }: { help: ReactNode }) => {
       <>
         {help}
         <VoterMedia />
-        <BallotEditedNote at={ballotEditedAt(election)} />
+        <BallotEditedNote mt='3' at={ballotEditedAt(election)} />
       </>
     )
   }
@@ -30,7 +30,7 @@ export const IdentifyIntro = ({ help }: { help: ReactNode }) => {
     <>
       <ScreenLead>{t('voter.welcome.lead')}</ScreenLead>
       <VoterMedia />
-      <BallotEditedNote at={ballotEditedAt(election)} />
+      <BallotEditedNote mt='3' at={ballotEditedAt(election)} />
       <MetadataVerificationIndicator />
       <AgendaList
         mt='ballot.agenda'

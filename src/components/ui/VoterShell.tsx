@@ -47,6 +47,8 @@ export type VoterShellHead = {
   title: ReactNode
   /** Its status line (a `Status` at size `ballot`). */
   status?: ReactNode
+  /** A quiet line under it, such as when the vote's texts last changed. */
+  note?: ReactNode
 }
 
 export type VoterShellProps = {
@@ -101,6 +103,7 @@ export const VoterShell = ({
         {head.title}
       </Text>
       {head.status}
+      {head.note}
     </>
   )
 

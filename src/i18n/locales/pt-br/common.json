@@ -2317,6 +2317,7 @@
       "answers_kept": "Suas respostas são mantidas.",
       "before": "Antes",
       "edited": "Alterado",
+      "empty": "(vazio)",
       "note": "Alterada em {{date, datetime}}",
       "ok": "Entendi",
       "title_one": "Foi corrigido {{count}} elemento desta votação",

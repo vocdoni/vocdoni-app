@@ -1,4 +1,4 @@
-import { ballotEditedAt, ballotImageChanges, ballotTextChanges } from './ballot-changes'
+import { ballotEditedAt, ballotImageChanges, ballotTextChanges, changedWords } from './ballot-changes'
 import { testElection } from './test-flow'
 
 const edited = () => {
@@ -63,5 +63,16 @@ describe('ballotImageChanges', () => {
     const ballot = withImage('https://i/1.png')
     expect(ballotImageChanges(ballot, ballot, {}, hashes)).toEqual([])
     expect(ballotImageChanges(ballot, ballot, hashes, hashes)).toEqual([])
+  })
+})
+
+describe('changedWords', () => {
+  it.each([
+    ['Approve the 2025 accounts?', 'Approve the accounts of 2025?', ['Approve the ', 'accounts of 2025?', '']],
+    ['Núria Font Serra', 'Núria Font i Serra', ['Núria Font ', 'i ', 'Serra']],
+    ['The same words twice', 'The same words', ['The same words', '', '']],
+    ['', 'All new', ['', 'All new', '']],
+  ])('marks what differs from %j to %j', (before, after, parts) => {
+    expect(changedWords(before, after)).toEqual(parts)
   })
 })

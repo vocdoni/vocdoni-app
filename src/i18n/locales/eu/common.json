@@ -2247,6 +2247,7 @@
       "answers_kept": "Zure erantzunak mantentzen dira.",
       "before": "Lehen",
       "edited": "Aldatuta",
+      "empty": "(hutsik)",
       "note": "Aldatua: {{date, datetime}}",
       "ok": "Ulertuta",
       "title_one": "Bozketa honetako elementu {{count}} zuzendu da",

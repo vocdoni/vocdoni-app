@@ -1,8 +1,11 @@
-import { Alert, Badge, Button, Grid, Image, Stack, Text } from '@chakra-ui/react'
+import { Badge, Box, Button, chakra, Image, Text, useSlotRecipe, type TextProps } from '@chakra-ui/react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMetadataVerificationContext } from '~components/Process/MetadataVerification/context'
+import { plainText } from '~utils/plain-text'
 import { useBallotChange } from '../ballot-change-context'
-import type { BallotChange } from '../ballot-changes'
+import { changedWords, type BallotChange } from '../ballot-changes'
+import { LocalText } from './ScreenParts'
 
 /** Where a corrected text sits, as the voter reads it: "Question 2, an option". */
 const useWhere = () => {
@@ -44,6 +47,51 @@ const useWhere = () => {
   }
 }
 
+/** A text before and now, without its markdown; what changed is in bold in the new one. */
+const TextPair = ({ before, after }: { before: string; after: string }) => {
+  const { t } = useTranslation()
+  const styles = useSlotRecipe({ key: 'ballotChange' })()
+  const [was, now] = [plainText(before), plainText(after)]
+  // An edit of the markup alone would read the same twice.
+  const texts = was === now ? [before, after] : [was, now]
+  const [start, changed, end] = changedWords(texts[0], texts[1])
+  return (
+    <Box css={styles.pair}>
+      <chakra.span css={styles.when}>{t('voter.ballot_changed.before', { defaultValue: 'Before' })}</chakra.span>
+      <del>{texts[0] || t('voter.ballot_changed.empty', { defaultValue: '(empty)' })}</del>
+      <chakra.span css={styles.when}>{t('voter.ballot_changed.after', { defaultValue: 'Now' })}</chakra.span>
+      <ins>
+        {texts[1] ? (
+          <>
+            {start}
+            {changed && <b>{changed}</b>}
+            {end}
+          </>
+        ) : (
+          t('voter.ballot_changed.empty', { defaultValue: '(empty)' })
+        )}
+      </ins>
+    </Box>
+  )
+}
+
+/** An image before and now, each from the bytes that were verified. */
+const ImagePair = ({ before, after }: { before?: string; after?: string }) => {
+  const { t } = useTranslation()
+  const styles = useSlotRecipe({ key: 'ballotChange' })()
+  const empty = t('voter.ballot_changed.empty', { defaultValue: '(empty)' })
+  const was = t('voter.ballot_changed.before', { defaultValue: 'Before' })
+  const now = t('voter.ballot_changed.after', { defaultValue: 'Now' })
+  return (
+    <Box css={styles.pair}>
+      <chakra.span css={styles.when}>{was}</chakra.span>
+      {before ? <Image src={before} alt={was} css={styles.image} /> : <span>{empty}</span>}
+      <chakra.span css={styles.when}>{now}</chakra.span>
+      {after ? <Image src={after} alt={now} css={styles.image} /> : <span>{empty}</span>}
+    </Box>
+  )
+}
+
 /**
  * The organiser corrected the ballot while the voter is on it (board V4VoteEditVoter 3-4): each text or image before and now,
  * on top of the current step until "Got it". The answers stay; the vote cannot be cast until then.
@@ -51,59 +99,43 @@ const useWhere = () => {
 export const BallotChangeNotice = () => {
   const { t } = useTranslation()
   const where = useWhere()
+  const styles = useSlotRecipe({ key: 'ballotChange' })()
+  const id = useId()
   const change = useBallotChange()
   const srcFor = useMetadataVerificationContext()?.srcFor
   if (!change?.changes.length) return null
-  const thumb = (src: string | undefined, label: string) =>
-    src ? <Image src={src} alt={label} w='32' h='16' objectFit='contain' objectPosition='left' /> : <Text>—</Text>
-  const count = change.changes.length
+  const nowSrc = (url: string) => (srcFor ? srcFor(url) : url)
   return (
-    <Alert.Root status='info' layout='ballot' mt='6' role='alert' data-testid='ballot-changed'>
-      <Alert.Content>
-        <Alert.Title>
-          {t('voter.ballot_changed.title', {
-            defaultValue_one: '{{count}} part of this vote was corrected',
-            defaultValue_other: '{{count}} parts of this vote were corrected',
-            count,
-          })}
-        </Alert.Title>
-        <Stack as='ul' gap='3' mt='3'>
-          {change.changes.map((entry) => (
-            <Stack as='li' key={entry.key} gap='1'>
-              <Text fontWeight='semibold'>{where(entry)}</Text>
-              <Grid templateColumns='auto minmax(0, 1fr)' columnGap='3' rowGap='1'>
-                <Text color='fg.muted'>{t('voter.ballot_changed.before', { defaultValue: 'Before' })}</Text>
-                {'image' in entry ? (
-                  thumb(
-                    entry.before && change.seenSrc(entry.before),
-                    t('voter.ballot_changed.before', { defaultValue: 'Before' })
-                  )
-                ) : (
-                  <Text as='del' wordBreak='break-word'>
-                    {entry.before || '—'}
-                  </Text>
-                )}
-                <Text color='fg.muted'>{t('voter.ballot_changed.after', { defaultValue: 'Now' })}</Text>
-                {'image' in entry ? (
-                  thumb(
-                    entry.after ? (srcFor ? srcFor(entry.after) : entry.after) : undefined,
-                    t('voter.ballot_changed.after', { defaultValue: 'Now' })
-                  )
-                ) : (
-                  <Text wordBreak='break-word'>{entry.after || '—'}</Text>
-                )}
-              </Grid>
-            </Stack>
-          ))}
-        </Stack>
-        <Alert.Description mt='3'>
-          {t('voter.ballot_changed.answers_kept', { defaultValue: 'Your answers are kept.' })}
-        </Alert.Description>
-        <Button size='ballot-sm' alignSelf='start' mt='3' onClick={change.acknowledge}>
+    <Box as='section' css={styles.root} role='alert' aria-labelledby={id} data-testid='ballot-changed'>
+      <chakra.h2 id={id} css={styles.title}>
+        {t('voter.ballot_changed.title', {
+          defaultValue_one: '{{count}} part of this vote was corrected',
+          defaultValue_other: '{{count}} parts of this vote were corrected',
+          count: change.changes.length,
+        })}
+      </chakra.h2>
+      <chakra.ul css={styles.list}>
+        {change.changes.map((entry) => (
+          <li key={entry.key}>
+            <chakra.p css={styles.where}>{where(entry)}</chakra.p>
+            {'image' in entry ? (
+              <ImagePair
+                before={entry.before && change.seenSrc(entry.before)}
+                after={entry.after ? nowSrc(entry.after) : undefined}
+              />
+            ) : (
+              <TextPair before={entry.before} after={entry.after} />
+            )}
+          </li>
+        ))}
+      </chakra.ul>
+      <Box css={styles.end}>
+        <chakra.p>{t('voter.ballot_changed.answers_kept', { defaultValue: 'Your answers are kept.' })}</chakra.p>
+        <Button variant='outline' size='ballot-sm' onClick={change.acknowledge}>
           {t('voter.ballot_changed.ok', { defaultValue: 'Got it' })}
         </Button>
-      </Alert.Content>
-    </Alert.Root>
+      </Box>
+    </Box>
   )
 }
 
@@ -118,17 +150,28 @@ export const BallotEditedTag = ({ index }: { index: number }) => {
   )
 }
 
-/** "Changed on …" under the vote's head; nothing for a vote never edited after it was published. */
-export const BallotEditedNote = ({ at }: { at?: string }) => {
+/** "Changed on …", in the vote's head and on its entry; nothing for a vote never edited after it was published. */
+export const BallotEditedNote = ({ at, mt }: { at?: string; mt?: TextProps['mt'] }) => {
   const { t } = useTranslation()
   if (!at) return null
+  const date = new Date(at)
   return (
-    <Text textStyle='ballot-hint' color='fg.muted' mt='2' data-testid='ballot-edited-note'>
-      {t('voter.ballot_changed.note', {
-        defaultValue: 'Changed on {{date, datetime}}',
-        date: new Date(at),
-        formatParams: { date: { dateStyle: 'long', timeStyle: 'short' } },
-      })}
+    <Text textStyle='body-sm' color='fg.subtle' mt={mt} data-testid='ballot-edited-note'>
+      <LocalText>
+        {t('voter.ballot_changed.note', {
+          defaultValue: 'Changed on {{date, datetime}}',
+          date,
+          formatParams: {
+            date: {
+              day: 'numeric',
+              month: 'long',
+              year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            },
+          },
+        })}
+      </LocalText>
     </Text>
   )
 }
