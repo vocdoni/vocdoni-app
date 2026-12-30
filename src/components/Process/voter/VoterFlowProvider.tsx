@@ -25,6 +25,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useCspAuthContext } from '~components/Process/voter/csp/CspStepsProvider'
 import { isQuestionByQuestion } from '~src/types/voting-process'
 import type { ProcessBrand } from '~utils/process-brand'
@@ -44,6 +45,7 @@ import {
   heldByDrop,
   historyStateFor,
   initialVoterState,
+  isAwaitingKeys,
   isRoomCast,
   isRoomEligible,
   lateCastOf,
@@ -88,11 +90,13 @@ const actionOf = (
   question: RoomQuestion,
   inFlight: boolean,
   votable: ReadonlySet<string>,
-  resendable: ReadonlySet<string>
+  resendable: ReadonlySet<string>,
+  awaitingKeys: ReadonlySet<string>
 ): RoomQuestion['action'] => {
   if (question.state !== 'open' || !isRoomEligible(question)) return undefined
   if (votable.has(question.id)) return 'vote'
   if (resendable.has(question.id)) return 'resend'
+  if (awaitingKeys.has(question.id)) return 'awaitingKeys'
   return inFlight && !isRoomCast(question) ? 'sending' : undefined
 }
 
@@ -177,6 +181,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const csp = useCspAuthContext()
   const { fmethods, vote } = useQuestionsForm()
   const localize = useReactComponentsLocalize()
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const clock = useNow(VOTER_POLL_MS)
   const serverNow = useContext(VoterServerNow)
@@ -250,11 +255,9 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     (question, index) => !!lockedNotice(question.id) || isQuestionAnswered(question, state.answers[String(index)])
   )
   const byQuestion = !!election && isQuestionByQuestion(election)
-  // A secret question waiting for its keys keeps its Vote button: the SDK's refusal says why it cannot be cast yet.
-  const votable = new Set([
-    ...votableQuestionIds(sdkElection, roomNow),
-    ...awaitingKeysQuestionIds(sdkElection, roomNow),
-  ])
+  const votable = new Set(votableQuestionIds(sdkElection, roomNow))
+  // A secret question waiting for its keys stays on its screen, and is not cast until they are published.
+  const awaitingKeys = new Set(awaitingKeysQuestionIds(sdkElection, roomNow))
   const resendable = new Set(resendableQuestionIds(sdkElection, roomNow))
   // Every question's state and cast, from the polled process read and the voter's state. `roomNow` is the server's
   // instant on the first frame, so server and browser pick the same screen.
@@ -300,7 +303,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
           }
           const sent = voteStatus[question.id]
           const inFlight = voting && (sent === 'submitting' || sent === 'confirming')
-          const action = actionOf(entry, inFlight, votable, resendable)
+          const action = actionOf(entry, inFlight, votable, resendable, awaitingKeys)
           return action ? { ...entry, action } : entry
         }),
       }
@@ -589,6 +592,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       // No read holds the question, or this voter may not vote it: the generic sentence, nothing to blame on the voter.
       const target = latestRoom.current?.questions[index]
       if (!target || target.eligible === false) return refuse(localize('errors.vote_failed_unknown'))
+      if (isAwaitingKeys(target)) return refuse(t('voter.room.awaiting_keys'))
       const session = sessionRef.current
       // What the SDK held for this question at the tap: the outcome is read against it.
       const onChainBefore = onChain(question.id)
@@ -659,6 +663,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       questions,
       refreshVoter,
       serverOffset,
+      t,
       vote,
       voteStatus,
       voting,
@@ -678,6 +683,8 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     )
     const { send: askedSet, incomplete } = splitGroupCast(group, answeredNow, latest.current.answers)
     if (incomplete.length) return refuse(questions[incomplete[0]].id, localize('validation.required'))
+    const waiting = askedSet.find((member) => isAwaitingKeys(roomQuestions[member]))
+    if (waiting !== undefined) return refuse(questions[waiting].id, t('voter.room.awaiting_keys'))
     if (!askedSet.length) return
     const ids = askedSet.map((member) => questions[member].id)
     const session = sessionRef.current
@@ -768,6 +775,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     questions,
     refreshVoter,
     serverOffset,
+    t,
     vote,
     voteStatus,
     voting,

@@ -2838,6 +2838,7 @@
       "retry": "Réessayer"
     },
     "room": {
+      "awaiting_keys": "Le bulletin de cette question est encore en préparation : vous pourrez voter dans un instant, sans recharger la page.",
       "fold_closed": "Questions {{from}} à {{to}}",
       "fold_closed_note": "Fermées.",
       "fold_more_one": "{{count}} question de plus",

@@ -7,10 +7,17 @@ import { KeepCodes } from '../parts/KeepCodes'
 import { PausedNotice } from '../parts/PausedNotice'
 import { QuestionBody } from '../parts/QuestionBody'
 import { QuestionReadOnly } from '../parts/QuestionReadOnly'
-import { RoomCastButton, RoomCastError, RoomCastNote, WillAbstainHint, WillVoteHint } from '../parts/RoomCastControls'
+import {
+  AwaitingKeysHint,
+  RoomCastButton,
+  RoomCastError,
+  RoomCastNote,
+  WillAbstainHint,
+  WillVoteHint,
+} from '../parts/RoomCastControls'
 import { ScreenHeading, ScreenKicker, VoterScreenFrame } from '../parts/ScreenParts'
 import { VoterActionBar } from '../parts/VoterActionBar'
-import { canCastHere, isRoomCast, isRoomEligible, roomGroup, splitGroupCast } from '../voter-flow'
+import { canCastHere, isAwaitingKeys, isRoomCast, isRoomEligible, roomGroup, splitGroupCast } from '../voter-flow'
 
 /**
  * A together vote's questions on one screen (`roomAll`): the open ones answerable, the rest read-only with their state
@@ -26,16 +33,20 @@ export const RoomAllScreen = () => {
   const group = roomGroup(questions)
   const paused = !!facts.wholePause
   const { send, skip, incomplete } = splitGroupCast(group, facts.answered, state.answers)
-  const ready = !paused && send.length > 0 && incomplete.length === 0
+  // A waiting question blocks the cast only once it is answered: `vote()` refuses the whole call.
+  const awaiting = send.filter((index) => isAwaitingKeys(questions[index]))
+  const ready = !paused && send.length > 0 && incomplete.length === 0 && awaiting.length === 0
   const failed = state.castError !== null
   const baseId = useId()
   const helpIdOf = (index: number) => `${baseId}-help-${index}`
+  const awaitingIdOf = (index: number) => `${baseId}-keys-${index}`
   const noteId = useId()
+  const blockedBy = incomplete.length ? incomplete.map(helpIdOf) : awaiting.map(awaitingIdOf)
   const reason =
     paused || !group.length
       ? noteId
       : !ready
-        ? (incomplete.length ? incomplete : group).map(helpIdOf).join(' ')
+        ? (blockedBy.length ? blockedBy : group.map(helpIdOf)).join(' ')
         : undefined
 
   return (
@@ -85,7 +96,9 @@ export const RoomAllScreen = () => {
               helpId={helpIdOf(index)}
               kicker={<ScreenKicker>{t('voter.room.open_label', { number: index + 1 })}</ScreenKicker>}
             />
-            {skip.includes(index) ? (
+            {isAwaitingKeys(question) ? (
+              <AwaitingKeysHint id={awaitingIdOf(index)} />
+            ) : skip.includes(index) ? (
               ready && canCastHere(election.questions[index]) && <WillAbstainHint />
             ) : (
               <WillVoteHint answer={answer} />

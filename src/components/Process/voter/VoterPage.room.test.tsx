@@ -591,4 +591,91 @@ describe('the walk on the real SDK', () => {
     expect(form.current?.fmethods.getValues()).toMatchObject({ '0': '', '2': '' })
     expect(current()).toHaveAttribute('data-screen', 'roomAll')
   })
+
+  // A secret question whose keykeepers have not published its keys: the SDK lists it as waiting, and vote() refuses a
+  // call that holds it. `published` is the same question once they are.
+  const secretKeys = (process: VotingProcessResponse, index: number, published: boolean) => {
+    const question = process.questions[index]
+    question.secretUntilTheEnd = true
+    question.encryptionKeys = published ? [{ index: 0, key: hex('3') }] : undefined
+    return process
+  }
+
+  it('a question waiting for its keys: "Vote" is off with the reason, and on with the answer kept once they come', async () => {
+    server.process = secretKeys(qbqProcess(['ONGOING', 'PAUSED', 'PAUSED']), 0, false)
+    renderPage(server.process)
+    await identify('question')
+    const yes = within(current()).getByDisplayValue('0')
+    fireEvent.click(yes)
+    yes.focus()
+    // Past the arming delay, so "off" is the waiting and not the delay.
+    await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
+    expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled')
+    expect(screen.getByTestId('voter-cast')).toHaveAccessibleDescription('voter.room.awaiting_keys')
+    expect(current()).not.toHaveTextContent('voter.room.will_vote')
+    pushServer(secretKeys(qbqProcess(['ONGOING', 'PAUSED', 'PAUSED']), 0, true))
+    await armed()
+    expect(screen.queryByText('voter.room.awaiting_keys')).toBeNull()
+    expect(yes).toBeChecked()
+    expect(yes).toHaveFocus()
+  })
+
+  it('one screen: a waiting question answered holds the cast until its keys come, and keeps both answers', async () => {
+    const process = secretKeys(qbqProcess(['ONGOING', 'ONGOING', 'PAUSED']), 0, false)
+    process.questions.forEach((question) => (question.metadata = { voterLayout: 'together', voterQuestions: 'all' }))
+    server.process = process
+    renderPage(server.process)
+    await identify('roomAll')
+    const [first, second] = within(current())
+      .getAllByDisplayValue('0')
+      .filter((input) => !(input as HTMLInputElement).disabled)
+    fireEvent.click(first)
+    fireEvent.click(second)
+    await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
+    expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled')
+    expect(screen.getByTestId('voter-cast')).toHaveAccessibleDescription('voter.room.awaiting_keys')
+    pushServer(secretKeys(qbqProcess(['ONGOING', 'ONGOING', 'PAUSED']), 0, true))
+    await armed()
+    expect(first).toBeChecked()
+    expect(second).toBeChecked()
+    expect(server.batches).toEqual([])
+  })
+
+  it('the open set: a waiting question answered holds the cast until its keys come, and keeps both answers', async () => {
+    // A vote that did not start paused, with every question open.
+    const open = (published: boolean): VotingProcessResponse => ({
+      ...secretKeys(qbqProcess(['ONGOING', 'ONGOING'], undefined, 'together'), 0, published),
+      initialStatus: undefined,
+    })
+    server.process = open(false)
+    renderPage(server.process)
+    await identify('roomSet')
+    const [first, second] = within(current()).getAllByDisplayValue('0')
+    fireEvent.click(first)
+    fireEvent.click(second)
+    await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
+    expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled')
+    expect(screen.getByTestId('voter-cast')).toHaveAccessibleDescription('voter.room.awaiting_keys')
+    pushServer(open(true))
+    await armed()
+    expect(screen.queryByText('voter.room.awaiting_keys')).toBeNull()
+    expect(first).toBeChecked()
+    expect(second).toBeChecked()
+  })
+
+  it('one screen: a waiting question left empty is an abstention, and the other one is cast', async () => {
+    const process = secretKeys(qbqProcess(['ONGOING', 'ONGOING', 'PAUSED']), 0, false)
+    process.questions.forEach((question) => (question.metadata = { voterLayout: 'together', voterQuestions: 'all' }))
+    server.process = process
+    renderPage(server.process)
+    await identify('roomAll')
+    const second = within(current())
+      .getAllByDisplayValue('0')
+      .filter((input) => !(input as HTMLInputElement).disabled)[1]
+    fireEvent.click(second)
+    await armed()
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    await waitFor(() => expect(server.voted.has('q2')).toBe(true), { timeout: 4000 })
+    expect(server.batches).toEqual([['q2']])
+  })
 })

@@ -27,10 +27,10 @@ export type RoomQuestion = {
   /** False when the SDK's voter check says this voter may not vote it (`canVote`, an eligibility subset). */
   eligible?: boolean
   /**
-   * What the voter can do with it now: cast it, re-send its stored vote, or wait while its cast is sent. Unset: nothing.
-   * The SDK's lists decide the first two.
+   * What the voter can do with it now: cast it, re-send its stored vote, wait while its cast is sent, or wait for its
+   * encryption keys. Unset: nothing. The SDK's lists decide all but `sending`.
    */
-  action?: 'vote' | 'resend' | 'sending'
+  action?: 'vote' | 'resend' | 'sending' | 'awaitingKeys'
 }
 
 /** A running vote as the voter page reads it: its derived state (`deriveVoteState`) and each question's. */
@@ -498,6 +498,10 @@ export const nothingLeftToCast = (questions: readonly RoomQuestion[]): boolean =
 
 /** The voter may vote this question: the check does not leave them out of it (`canVote`). */
 export const isRoomEligible = (question: Pick<RoomQuestion, 'eligible'>): boolean => question.eligible !== false
+
+/** A secret question whose encryption keys are not published yet: `vote()` refuses a call that holds it. */
+export const isAwaitingKeys = (question: Pick<RoomQuestion, 'action'> | undefined): boolean =>
+  question?.action === 'awaitingKeys'
 
 const SEEN_CASTS: ReadonlySet<RoomCast> = new Set<RoomCast>(['recorded', 'authorised', 'lost', 'unknown', 'late'])
 

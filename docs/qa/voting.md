@@ -86,6 +86,12 @@ voter's window keeps focus) and cast within a few seconds. The cast records ques
 question 2 closed (regression, #2093). The voter page rechecks the vote every 10 s and when its window regains
 focus; once it has seen question 2 closed it shows no warning, so a late cast or a refocus means running it again.
 
+**V15. A vote waits for its keys.** `full` Publish a vote whose "Result visibility" is "Hidden until the end" and open
+the voter's page at once, before its encryption keys are published (the window is short: if the keys are there already
+there is nothing to see, and the case passes). Each open question says "The ballot for this question is still being
+prepared: you can vote in a moment, without reloading the page.", and "Vote" stays off with an answer chosen. Within
+about 30 seconds the line goes and "Vote" turns on, with the answer kept and no reload.
+
 ## Cleanup
 
 End the votes left open (V11's steps). Delete the members and groups as in [census.md](census.md) cleanup.

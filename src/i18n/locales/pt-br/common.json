@@ -2838,6 +2838,7 @@
       "retry": "Tentar novamente"
     },
     "room": {
+      "awaiting_keys": "A cédula desta pergunta ainda está sendo preparada: você poderá votar em instantes, sem recarregar a página.",
       "fold_closed": "Perguntas {{from}} a {{to}}",
       "fold_closed_note": "Fechadas.",
       "fold_more_one": "Mais {{count}} pergunta",

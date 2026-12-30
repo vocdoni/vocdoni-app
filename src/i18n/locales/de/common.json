@@ -2698,6 +2698,7 @@
       "retry": "Erneut versuchen"
     },
     "room": {
+      "awaiting_keys": "Der Stimmzettel für diese Frage wird noch vorbereitet: Du kannst gleich abstimmen, ohne die Seite neu zu laden.",
       "fold_closed": "Fragen {{from}} bis {{to}}",
       "fold_closed_note": "Geschlossen.",
       "fold_more_one": "{{count}} weitere Frage",

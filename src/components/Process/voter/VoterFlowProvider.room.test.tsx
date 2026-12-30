@@ -1362,12 +1362,29 @@ describe('VoterFlowProvider, the SDK lists decide what the room sends', () => {
     expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q1', 'q2'] })
   })
 
-  it('a secret question waiting for its encryption keys keeps its Vote button', async () => {
+  it('a secret question waiting for its encryption keys stays on its screen, marked as waiting, not votable', async () => {
     sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
     sdk.awaitingKeys = ['q1']
     await renderFlow()
-    expect(probe.current?.facts.room?.questions.map((question) => question.action)).toEqual(['vote', 'vote', undefined])
+    const actions = probe.current?.facts.room?.questions.map((question) => question.action)
+    expect(actions).toEqual(['awaitingKeys', 'vote', undefined])
     expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1] })
+  })
+
+  it('casts nothing while a secret question waits for its keys, from the walk or the set (no silent no-op)', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
+    sdk.awaitingKeys = ['q1']
+    await renderFlow()
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    await act(async () => {
+      await probe.current?.castQuestion(0)
+    })
+    expect(probe.current?.state).toMatchObject({ castQuestionId: 'q1', castError: 'voter.room.awaiting_keys' })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).not.toHaveBeenCalled()
+    expect(probe.current?.state).toMatchObject({ castQuestionId: 'q1', castError: 'voter.room.awaiting_keys' })
   })
 
   // The SDK drops the closed question from the cast, and the other one fails: the sentence goes on the failed one.
