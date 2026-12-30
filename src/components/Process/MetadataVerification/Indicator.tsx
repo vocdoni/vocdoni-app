@@ -1,59 +1,52 @@
 import { Box, Button, Flex, type FlexProps, Icon, Popover, Portal, Spinner, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { ErrorIcon, HelpIcon, SecurityIcon, ShieldCheckIcon } from '~theme/icons'
-import { useMetadataVerificationContext } from './context'
-import type { ContentField, FieldCheck, HashCheck } from './verify'
+import { ErrorIcon, HelpIcon, ShieldCheckIcon } from '~theme/icons'
+import { useMetadataVerificationContext, type MetadataVerificationContextValue } from './context'
+import type { ContentField, FieldCheck, HashCheck, ProcessVerification } from './verify'
 
 const STATUS_STYLE: Record<HashCheck, { icon: typeof ShieldCheckIcon; color: FlexProps['color'] }> = {
   verified: { icon: ShieldCheckIcon, color: 'status.success.fg' },
   mismatch: { icon: ErrorIcon, color: 'status.error.fg' },
   unverifiable: { icon: HelpIcon, color: 'fg.muted' },
-  'no-hash': { icon: SecurityIcon, color: 'fg.muted' },
+  'no-hash': { icon: HelpIcon, color: 'fg.muted' },
 }
 
-const useStatusLabels = () => {
+const useStatusTexts = (source: MetadataVerificationContextValue['source']) => {
   const { t } = useTranslation()
+  const unchecked = t('process.verification.status.unverifiable', { defaultValue: 'Content not checked' })
 
   const headline: Record<HashCheck, string> = {
     verified: t('process.verification.status.verified', { defaultValue: 'Content verified' }),
     mismatch: t('process.verification.status.mismatch', { defaultValue: 'Content does not match' }),
-    unverifiable: t('process.verification.status.unverifiable', { defaultValue: 'Content not verifiable' }),
-    'no-hash': t('process.verification.status.no_hash', { defaultValue: 'No content hash on chain' }),
+    unverifiable: unchecked,
+    'no-hash': unchecked,
   }
 
   const description: Record<HashCheck, string> = {
     verified: t('process.verification.description.verified', {
-      defaultValue: 'What this page shows matches, byte for byte, the version the organizer committed on the Vochain.',
+      defaultValue: 'The texts and images of this vote are exactly the ones the organization published.',
     }),
-    mismatch: t('process.verification.description.mismatch', {
-      defaultValue:
-        'Part of what this page shows does not match the version committed on the Vochain. Contact the organizer before voting.',
-    }),
+    // `chain` is the organiser's own page, where "contact them" would be themselves.
+    mismatch:
+      source === 'chain'
+        ? t('process.verification.description.mismatch_organizer', {
+            defaultValue: 'Part of what is shown here is not what was published. Contact support.',
+          })
+        : t('process.verification.description.mismatch', {
+            defaultValue:
+              'Part of what is shown here is not what the organization published. Contact them before voting.',
+          }),
     unverifiable: t('process.verification.description.unverifiable', {
-      defaultValue: 'Your browser could not check this content against the Vochain.',
+      defaultValue:
+        'We could not check that the texts and images of this vote are the ones the organization published. It may be the connection.',
     }),
     'no-hash': t('process.verification.description.no_hash', {
-      defaultValue: 'This vote was published without a content hash on the Vochain, so its content cannot be checked.',
+      defaultValue:
+        'This vote was published without what we need to check its content, so we cannot confirm it is the original.',
     }),
   }
 
-  const item: Record<HashCheck, string> = {
-    verified: t('process.verification.item.verified', { defaultValue: 'Verified' }),
-    mismatch: t('process.verification.item.mismatch', { defaultValue: 'Does not match' }),
-    unverifiable: t('process.verification.item.unverifiable', { defaultValue: 'Not verifiable' }),
-    'no-hash': t('process.verification.item.no_hash', { defaultValue: 'No hash' }),
-  }
-
-  return { headline, description, item }
-}
-
-const mediaName = (url: string) => {
-  try {
-    const { hostname, pathname } = new URL(url)
-    return pathname.split('/').filter(Boolean).pop() || hostname
-  } catch {
-    return url
-  }
+  return { headline, description }
 }
 
 const useFieldLabel = () => {
@@ -95,52 +88,55 @@ const useFieldLabel = () => {
   }
 }
 
-const Row = ({
-  label,
-  title,
-  status,
-  nested,
-}: {
-  label: string
-  title?: string
-  status: HashCheck
-  nested?: boolean
-}) => {
-  const { item } = useStatusLabels()
-  const { icon, color } = STATUS_STYLE[status]
+type FailedPart = { key: string; label: string; details: string[] }
 
-  return (
-    <Flex
-      justifyContent='space-between'
-      alignItems='center'
-      gap='3'
-      fontSize={nested ? 'xs' : 'sm'}
-      ps={nested ? '3' : '0'}
-    >
-      <Text truncate title={title ?? label}>
-        {label}
-      </Text>
-      <Flex alignItems='center' gap='1' color={color} flexShrink={0}>
-        <Icon as={icon} />
-        <Text>{item[status]}</Text>
-      </Flex>
-    </Flex>
-  )
+/** The parts that failed, when only some did: with every part alike, the message already says it all. */
+const useFailedParts = (data?: ProcessVerification): FailedPart[] => {
+  const { t } = useTranslation()
+  const fieldLabel = useFieldLabel()
+  if (!data || data.status === 'verified' || data.status === 'no-hash') return []
+
+  const failed = (status: HashCheck) => status === data.status
+  const parts = [
+    {
+      key: 'process',
+      label: t('process.verification.process', { defaultValue: 'Vote details' }),
+      document: data.process,
+    },
+    ...data.documents.map((document, index) => ({
+      key: document.electionId ?? String(index),
+      label: t('process.verification.question', { number: index + 1, defaultValue: 'Question {{number}}' }),
+      document,
+    })),
+  ]
+  const documents = parts.filter(({ document }) => failed(document.status))
+  const images = data.media.some((medium) => failed(medium.status))
+  if (data.status === 'unverifiable' && documents.length === parts.length) return []
+
+  return [
+    ...documents.map(({ key, label, document }) => ({
+      key,
+      label,
+      details: (document.fields ?? []).filter((field) => failed(field.status)).map(fieldLabel),
+    })),
+    ...(images
+      ? [{ key: 'images', label: t('process.verification.images', { defaultValue: 'Images' }), details: [] }]
+      : []),
+  ]
 }
 
 /**
- * Small indicator of the browser-side check of the ballot content against the hashes
- * committed on chain, with the per-document and per-media detail in a popover.
- * Renders nothing for a process with no published question.
+ * Whether the ballot shown is the one that was published, as a small label that opens the explanation. It says so in
+ * plain words, with no mention of how it is checked. Renders nothing for a process with no published question.
  */
 export const MetadataVerificationIndicator = () => {
   const { t } = useTranslation()
   const verification = useMetadataVerificationContext()
-  const { headline, description } = useStatusLabels()
-  const fieldLabel = useFieldLabel()
+  const { headline, description } = useStatusTexts(verification?.source ?? 'saas')
+  const parts = useFailedParts(verification?.data)
 
   if (!verification?.enabled) return null
-  const { data, pending, failed } = verification
+  const { data, pending, failed, checking, retry } = verification
 
   if (pending) {
     return (
@@ -153,32 +149,9 @@ export const MetadataVerificationIndicator = () => {
 
   const status: HashCheck = failed || !data ? 'unverifiable' : data.status
   const { icon, color } = STATUS_STYLE[status]
-  const documents = data?.documents ?? []
-  const entries = [
-    ...(data
-      ? [
-          {
-            key: 'process',
-            label: t('process.verification.process', { defaultValue: 'Vote details' }),
-            document: data.process,
-          },
-        ]
-      : []),
-    ...documents.map((document, index) => ({
-      key: document.electionId ?? String(index),
-      label:
-        documents.length > 1
-          ? t('process.verification.question', { number: index + 1, defaultValue: 'Question {{number}}' })
-          : t('process.verification.ballot', { defaultValue: 'Ballot text' }),
-      document,
-    })),
-  ]
-  const media = data?.media ?? []
-  // A video is never hashed: a verified stream field only vouches for its URL.
-  const videoUrlVerified = !!data?.process.fields?.some((f) => f.field === 'stream' && f.status === 'verified')
 
   return (
-    <Popover.Root positioning={{ placement: 'bottom-start' }}>
+    <Popover.Root variant='note' positioning={{ placement: 'bottom-start' }}>
       <Popover.Trigger asChild>
         <Button variant='ghost' size='xs' alignSelf='start' px='1' ms='-1' color={color} data-status={status}>
           <Icon as={icon} />
@@ -188,65 +161,33 @@ export const MetadataVerificationIndicator = () => {
       <Portal>
         <Popover.Positioner>
           <Popover.Content>
-            <Popover.Body display='flex' flexDirection='column' gap='3'>
-              <Popover.Title fontWeight='bold'>
-                {t('process.verification.title', { defaultValue: 'Content verification' })}
-              </Popover.Title>
-              <Text fontSize='sm'>{description[status]}</Text>
-              {entries.length > 0 && (
-                <Box display='flex' flexDirection='column' gap='1'>
-                  {entries.map(({ key, label, document }) => (
-                    <Box key={key} display='flex' flexDirection='column' gap='1'>
-                      <Row label={label} title={document.metadataURL} status={document.status} />
-                      {/* Only what did not check out: a verified field is the expected case. */}
-                      {document.fields
-                        ?.filter((field) => field.status !== 'verified')
-                        .map((field) => (
-                          <Row
-                            key={`${field.field}-${field.choice ?? ''}`}
-                            label={fieldLabel(field)}
-                            status={field.status}
-                            nested
-                          />
-                        ))}
-                    </Box>
+            <Popover.Body>
+              <Flex alignItems='center' gap='2'>
+                <Icon as={icon} color={color} />
+                <Popover.Title textStyle='body-strong'>{headline[status]}</Popover.Title>
+              </Flex>
+              <Text textStyle='body-sm'>{description[status]}</Text>
+              {parts.length > 0 && (
+                <Box as='ul' display='flex' flexDirection='column' gap='1' textStyle='body-sm'>
+                  {parts.map(({ key, label, details }) => (
+                    <li key={key}>
+                      <Text as='span' fontWeight='medium'>
+                        {label}
+                      </Text>
+                      {details.length > 0 && (
+                        <Text as='span' color='fg.muted'>
+                          {`: ${details.join(', ')}`}
+                        </Text>
+                      )}
+                    </li>
                   ))}
                 </Box>
               )}
-              {media.length > 0 && (
-                <Box display='flex' flexDirection='column' gap='1'>
-                  <Text fontSize='xs' fontWeight='bold' color='fg.muted'>
-                    {t('process.verification.images', { defaultValue: 'Images' })}
-                  </Text>
-                  {media.map((medium) => (
-                    <Row key={medium.url} label={mediaName(medium.url)} title={medium.url} status={medium.status} />
-                  ))}
-                </Box>
+              {status === 'unverifiable' && (
+                <Button size='xs' variant='outline' loading={checking} onClick={retry}>
+                  {t('process.verification.retry', { defaultValue: 'Try again' })}
+                </Button>
               )}
-              {videoUrlVerified && (
-                <Text fontSize='sm'>
-                  {t('process.verification.video_url', {
-                    defaultValue: 'Video: URL verified; the video content itself is not covered.',
-                  })}
-                </Text>
-              )}
-              {/* Only the structured images (header, choice images) are hash-checked; anything else is
-                  only as good as the text that links it, which the comparison covers. */}
-              <Text fontSize='xs' color='fg.muted'>
-                {t('process.verification.url_only_note', {
-                  defaultValue: 'Images embedded in descriptions and the video are covered only by their URL.',
-                })}
-              </Text>
-              <Text fontSize='xs' color='fg.muted'>
-                {/* The voter's check trusts the hashes the API serves; only the organizer's check reads the chain. */}
-                {verification.source === 'saas'
-                  ? t('process.verification.footnote_saas', {
-                      defaultValue: 'Checked in your browser against the content hashes this vote was published with.',
-                    })
-                  : t('process.verification.footnote', {
-                      defaultValue: 'Checked in your browser by hashing the content and comparing it with the Vochain.',
-                    })}
-              </Text>
             </Popover.Body>
           </Popover.Content>
         </Popover.Positioner>

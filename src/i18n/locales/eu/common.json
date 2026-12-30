@@ -1598,13 +1598,13 @@
       "votes_cast_other": "{{votes}} boto eman dira"
     },
     "verification": {
-      "ballot": "Txartelaren testua",
       "checking": "Edukia egiaztatzen…",
       "description": {
-        "mismatch": "Orri honek erakusten duenaren zati bat ez dator bat Vochain-en erregistratutako bertsioarekin. Jarri harremanetan erakundearekin bozkatu aurretik.",
-        "no_hash": "Bozketa hau Vochain-en edukiaren hashik gabe argitaratu zen, beraz ezin da haren edukia egiaztatu.",
-        "unverifiable": "Zure nabigatzaileak ezin izan du eduki hau Vochain-ekin egiaztatu.",
-        "verified": "Orri honek erakusten duena bat dator, bytez byte, erakundeak Vochain-en erregistratutako bertsioarekin."
+        "mismatch": "Hemen agertzen denaren zati bat ez da erakundeak argitaratutakoa. Jarri harekin harremanetan botoa eman aurretik.",
+        "mismatch_organizer": "Hemen agertzen denaren zati bat ez da argitaratutakoa. Jarri harremanetan laguntza-zerbitzuarekin.",
+        "no_hash": "Bozketa hau edukia egiaztatzeko behar dena gabe argitaratu zen; beraz, ezin dugu baieztatu jatorrizkoa denik.",
+        "unverifiable": "Ezin izan dugu egiaztatu bozketa honetako testuak eta irudiak erakundeak argitaratutakoak direnik. Konexioagatik izan daiteke.",
+        "verified": "Bozketa honetako testuak eta irudiak erakundeak argitaratutakoak dira, zehatz-mehatz."
       },
       "field": {
         "choice_description": "{{number}}. aukeraren deskribapena",
@@ -1620,26 +1620,15 @@
         "question_title": "Galdera",
         "stream": "Bideoa"
       },
-      "footnote": "Zure nabigatzailean egiaztatua, edukiaren hasha kalkulatuz eta Vochain-ekin alderatuz.",
-      "footnote_saas": "Zure nabigatzailean egiaztatua, bozketa hau argitaratzeko erabilitako edukiaren hashekin.",
       "images": "Irudiak",
-      "item": {
-        "mismatch": "Ez dator bat",
-        "no_hash": "Hashik gabe",
-        "unverifiable": "Ezin da egiaztatu",
-        "verified": "Egiaztatua"
-      },
       "process": "Bozketaren datuak",
       "question": "{{number}}. galdera",
+      "retry": "Saiatu berriro",
       "status": {
         "mismatch": "Edukia ez dator bat",
-        "no_hash": "Edukiaren hashik ez katean",
-        "unverifiable": "Edukia ezin da egiaztatu",
-        "verified": "Edukia egiaztatua"
-      },
-      "title": "Edukiaren egiaztapena",
-      "url_only_note": "Deskribapenetan txertatutako irudiak eta bideoa URLaren bidez soilik daude estalita.",
-      "video_url": "Bideoa: URLa egiaztatua; bideoaren edukia ez dago estalita."
+        "unverifiable": "Edukia egiaztatu gabe",
+        "verified": "Edukia egiaztatuta"
+      }
     },
     "vote_gate": {
       "blocked": "Txartelaren edukia ez dator bat erakundeak erregistratutakoarekin, beraz ezin da botoa eman. Saiatu berriro geroago edo jarri harremanetan erakundearekin.",

@@ -49,6 +49,10 @@ export const Popover = defineSlotRecipe({
           '& + &': { mt: '0' },
         },
       },
+      // A short explanation: a title, its text and at most one action.
+      note: {
+        body: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '3', p: '3' },
+      },
     },
   },
 })

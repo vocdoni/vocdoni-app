@@ -1598,13 +1598,13 @@
       "votes_cast_other": "{{votes}} votes cast"
     },
     "verification": {
-      "ballot": "Ballot text",
       "checking": "Checking content…",
       "description": {
-        "mismatch": "Part of what this page shows does not match the version committed on the Vochain. Contact the organizer before voting.",
-        "no_hash": "This vote was published without a content hash on the Vochain, so its content cannot be checked.",
-        "unverifiable": "Your browser could not check this content against the Vochain.",
-        "verified": "What this page shows matches, byte for byte, the version the organizer committed on the Vochain."
+        "mismatch": "Part of what is shown here is not what the organization published. Contact them before voting.",
+        "mismatch_organizer": "Part of what is shown here is not what was published. Contact support.",
+        "no_hash": "This vote was published without what we need to check its content, so we cannot confirm it is the original.",
+        "unverifiable": "We could not check that the texts and images of this vote are the ones the organization published. It may be the connection.",
+        "verified": "The texts and images of this vote are exactly the ones the organization published."
       },
       "field": {
         "choice_description": "Option {{number}} description",
@@ -1620,26 +1620,15 @@
         "question_title": "Question",
         "stream": "Video"
       },
-      "footnote": "Checked in your browser by hashing the content and comparing it with the Vochain.",
-      "footnote_saas": "Checked in your browser against the content hashes this vote was published with.",
       "images": "Images",
-      "item": {
-        "mismatch": "Does not match",
-        "no_hash": "No hash",
-        "unverifiable": "Not verifiable",
-        "verified": "Verified"
-      },
       "process": "Vote details",
       "question": "Question {{number}}",
+      "retry": "Try again",
       "status": {
         "mismatch": "Content does not match",
-        "no_hash": "No content hash on chain",
-        "unverifiable": "Content not verifiable",
+        "unverifiable": "Content not checked",
         "verified": "Content verified"
-      },
-      "title": "Content verification",
-      "url_only_note": "Images embedded in descriptions and the video are covered only by their URL.",
-      "video_url": "Video: URL verified; the video content itself is not covered."
+      }
     },
     "vote_gate": {
       "blocked": "The ballot content doesn't match what the organizer committed, so the vote can't be cast. Try again later or contact the organizer.",

@@ -1598,13 +1598,13 @@
       "votes_cast_other": "{{votes}} Stimmen abgegeben"
     },
     "verification": {
-      "ballot": "Text des Stimmzettels",
       "checking": "Inhalt wird geprüft…",
       "description": {
-        "mismatch": "Ein Teil dessen, was diese Seite anzeigt, stimmt nicht mit der in der Vochain hinterlegten Version überein. Wende dich vor der Abstimmung an die Organisation.",
-        "no_hash": "Diese Abstimmung wurde ohne Inhalts-Hash in der Vochain veröffentlicht, daher kann ihr Inhalt nicht geprüft werden.",
-        "unverifiable": "Dein Browser konnte diesen Inhalt nicht mit der Vochain abgleichen.",
-        "verified": "Was diese Seite anzeigt, stimmt Byte für Byte mit der Version überein, die die Organisation in der Vochain hinterlegt hat."
+        "mismatch": "Ein Teil des hier Gezeigten ist nicht das, was die Organisation veröffentlicht hat. Wende dich vor der Stimmabgabe an sie.",
+        "mismatch_organizer": "Ein Teil des hier Gezeigten ist nicht das, was veröffentlicht wurde. Wende dich an den Support.",
+        "no_hash": "Diese Abstimmung wurde ohne das veröffentlicht, was zum Prüfen des Inhalts nötig ist. Deshalb können wir nicht bestätigen, dass es das Original ist.",
+        "unverifiable": "Wir konnten nicht prüfen, ob die Texte und Bilder dieser Abstimmung die sind, die die Organisation veröffentlicht hat. Vielleicht liegt es an der Verbindung.",
+        "verified": "Die Texte und Bilder dieser Abstimmung sind genau die, die die Organisation veröffentlicht hat."
       },
       "field": {
         "choice_description": "Beschreibung von Option {{number}}",
@@ -1620,26 +1620,15 @@
         "question_title": "Frage",
         "stream": "Video"
       },
-      "footnote": "In deinem Browser geprüft: Der Hash des Inhalts wird berechnet und mit der Vochain verglichen.",
-      "footnote_saas": "In deinem Browser mit den Inhalts-Hashes geprüft, mit denen diese Abstimmung veröffentlicht wurde.",
       "images": "Bilder",
-      "item": {
-        "mismatch": "Stimmt nicht überein",
-        "no_hash": "Kein Hash",
-        "unverifiable": "Nicht prüfbar",
-        "verified": "Geprüft"
-      },
       "process": "Angaben zur Abstimmung",
       "question": "Frage {{number}}",
+      "retry": "Noch einmal versuchen",
       "status": {
-        "mismatch": "Inhalt stimmt nicht überein",
-        "no_hash": "Kein Inhalts-Hash in der Chain",
-        "unverifiable": "Inhalt nicht prüfbar",
+        "mismatch": "Der Inhalt stimmt nicht überein",
+        "unverifiable": "Inhalt nicht geprüft",
         "verified": "Inhalt geprüft"
-      },
-      "title": "Prüfung des Inhalts",
-      "url_only_note": "In Beschreibungen eingebettete Bilder und das Video sind nur über ihre URL abgedeckt.",
-      "video_url": "Video: URL geprüft; der Inhalt des Videos ist nicht abgedeckt."
+      }
     },
     "vote_gate": {
       "blocked": "Der Inhalt des Stimmzettels stimmt nicht mit dem überein, was die Organisation hinterlegt hat, daher kann die Stimme nicht abgegeben werden. Versuche es später erneut oder wende dich an die Organisation.",

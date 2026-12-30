@@ -1665,13 +1665,13 @@
       "votes_cast_other": "{{votes}} votos emitidos"
     },
     "verification": {
-      "ballot": "Texto de la papeleta",
       "checking": "Comprobando el contenido…",
       "description": {
-        "mismatch": "Parte de lo que muestra esta página no coincide con la versión registrada en la Vochain. Contacta con la organización antes de votar.",
-        "no_hash": "Esta votación se publicó sin un hash del contenido en la Vochain, así que su contenido no se puede comprobar.",
-        "unverifiable": "Tu navegador no ha podido comprobar este contenido con la Vochain.",
-        "verified": "Lo que muestra esta página coincide, byte a byte, con la versión que la organización registró en la Vochain."
+        "mismatch": "Parte de lo que se muestra aquí no es lo que publicó la organización. Contacta con ella antes de votar.",
+        "mismatch_organizer": "Parte de lo que se muestra aquí no es lo que se publicó. Contacta con soporte.",
+        "no_hash": "Esta votación se publicó sin lo necesario para comprobar su contenido, así que no podemos confirmar que sea el original.",
+        "unverifiable": "No hemos podido comprobar que los textos y las imágenes de esta votación sean los que publicó la organización. Puede ser por la conexión.",
+        "verified": "Los textos y las imágenes de esta votación son exactamente los que publicó la organización."
       },
       "field": {
         "choice_description": "Descripción de la opción {{number}}",
@@ -1687,26 +1687,15 @@
         "question_title": "Pregunta",
         "stream": "Vídeo"
       },
-      "footnote": "Comprobado en tu navegador calculando el hash del contenido y comparándolo con la Vochain.",
-      "footnote_saas": "Comprobado en tu navegador con los hashes de contenido con los que se publicó esta votación.",
       "images": "Imágenes",
-      "item": {
-        "mismatch": "No coincide",
-        "no_hash": "Sin hash",
-        "unverifiable": "No verificable",
-        "verified": "Verificado"
-      },
       "process": "Datos de la votación",
       "question": "Pregunta {{number}}",
+      "retry": "Vuelve a intentarlo",
       "status": {
         "mismatch": "El contenido no coincide",
-        "no_hash": "Sin hash del contenido en la cadena",
-        "unverifiable": "Contenido no verificable",
+        "unverifiable": "Contenido sin comprobar",
         "verified": "Contenido verificado"
-      },
-      "title": "Verificación del contenido",
-      "url_only_note": "Las imágenes incrustadas en las descripciones y el vídeo solo están cubiertos por su URL.",
-      "video_url": "Vídeo: URL verificada; el contenido del vídeo no está cubierto."
+      }
     },
     "vote_gate": {
       "blocked": "El contenido de la papeleta no coincide con lo que registró la organización, así que no se puede emitir el voto. Inténtalo más tarde o contacta con la organización.",

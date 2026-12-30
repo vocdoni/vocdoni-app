@@ -1665,13 +1665,13 @@
       "votes_cast_other": "{{votes}} votos emitidos"
     },
     "verification": {
-      "ballot": "Texto do boletim",
       "checking": "A verificar o conteúdo…",
       "description": {
-        "mismatch": "Parte do que esta página mostra não corresponde à versão registada na Vochain. Contacta a organização antes de votar.",
-        "no_hash": "Esta votação foi publicada sem um hash do conteúdo na Vochain, por isso o seu conteúdo não pode ser verificado.",
-        "unverifiable": "O teu navegador não conseguiu verificar este conteúdo com a Vochain.",
-        "verified": "O que esta página mostra corresponde, byte a byte, à versão que a organização registou na Vochain."
+        "mismatch": "Parte do que é mostrado aqui não é o que a organização publicou. Contacte-a antes de votar.",
+        "mismatch_organizer": "Parte do que é mostrado aqui não é o que foi publicado. Contacte o suporte.",
+        "no_hash": "Esta votação foi publicada sem o necessário para verificar o seu conteúdo, por isso não podemos confirmar que é o original.",
+        "unverifiable": "Não conseguimos confirmar que os textos e as imagens desta votação são os que a organização publicou. Pode ser da ligação.",
+        "verified": "Os textos e as imagens desta votação são exatamente os que a organização publicou."
       },
       "field": {
         "choice_description": "Descrição da opção {{number}}",
@@ -1687,26 +1687,15 @@
         "question_title": "Pergunta",
         "stream": "Vídeo"
       },
-      "footnote": "Verificado no teu navegador, calculando o hash do conteúdo e comparando-o com a Vochain.",
-      "footnote_saas": "Verificado no teu navegador com os hashes de conteúdo com que esta votação foi publicada.",
       "images": "Imagens",
-      "item": {
-        "mismatch": "Não corresponde",
-        "no_hash": "Sem hash",
-        "unverifiable": "Não verificável",
-        "verified": "Verificado"
-      },
       "process": "Dados da votação",
       "question": "Pergunta {{number}}",
+      "retry": "Tentar novamente",
       "status": {
-        "mismatch": "O conteúdo não corresponde",
-        "no_hash": "Sem hash do conteúdo na cadeia",
-        "unverifiable": "Conteúdo não verificável",
+        "mismatch": "O conteúdo não coincide",
+        "unverifiable": "Conteúdo por verificar",
         "verified": "Conteúdo verificado"
-      },
-      "title": "Verificação do conteúdo",
-      "url_only_note": "As imagens incorporadas nas descrições e o vídeo só estão abrangidos pelo seu URL.",
-      "video_url": "Vídeo: URL verificado; o conteúdo do vídeo não está abrangido."
+      }
     },
     "vote_gate": {
       "blocked": "O conteúdo do boletim não corresponde ao que a organização registou, por isso o voto não pode ser registado. Tenta mais tarde ou contacta a organização.",

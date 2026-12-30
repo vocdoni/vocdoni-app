@@ -1665,13 +1665,13 @@
       "votes_cast_other": "{{votes}} votos emitidos"
     },
     "verification": {
-      "ballot": "Texto da cédula",
       "checking": "Verificando o conteúdo…",
       "description": {
-        "mismatch": "Parte do que esta página mostra não corresponde à versão registrada na Vochain. Entre em contato com a organização antes de votar.",
-        "no_hash": "Esta votação foi publicada sem um hash do conteúdo na Vochain, então seu conteúdo não pode ser verificado.",
-        "unverifiable": "Seu navegador não conseguiu verificar este conteúdo com a Vochain.",
-        "verified": "O que esta página mostra corresponde, byte a byte, à versão que a organização registrou na Vochain."
+        "mismatch": "Parte do que aparece aqui não é o que a organização publicou. Entre em contato com ela antes de votar.",
+        "mismatch_organizer": "Parte do que aparece aqui não é o que foi publicado. Entre em contato com o suporte.",
+        "no_hash": "Esta votação foi publicada sem o necessário para verificar o conteúdo, por isso não podemos confirmar que é o original.",
+        "unverifiable": "Não conseguimos confirmar que os textos e as imagens desta votação são os que a organização publicou. Pode ser a conexão.",
+        "verified": "Os textos e as imagens desta votação são exatamente os que a organização publicou."
       },
       "field": {
         "choice_description": "Descrição da opção {{number}}",
@@ -1687,26 +1687,15 @@
         "question_title": "Pergunta",
         "stream": "Vídeo"
       },
-      "footnote": "Verificado no seu navegador, calculando o hash do conteúdo e comparando-o com a Vochain.",
-      "footnote_saas": "Verificado no seu navegador com os hashes de conteúdo com que esta votação foi publicada.",
       "images": "Imagens",
-      "item": {
-        "mismatch": "Não corresponde",
-        "no_hash": "Sem hash",
-        "unverifiable": "Não verificável",
-        "verified": "Verificado"
-      },
       "process": "Dados da votação",
       "question": "Pergunta {{number}}",
+      "retry": "Tentar de novo",
       "status": {
-        "mismatch": "O conteúdo não corresponde",
-        "no_hash": "Sem hash do conteúdo na cadeia",
-        "unverifiable": "Conteúdo não verificável",
+        "mismatch": "O conteúdo não coincide",
+        "unverifiable": "Conteúdo não verificado",
         "verified": "Conteúdo verificado"
-      },
-      "title": "Verificação do conteúdo",
-      "url_only_note": "As imagens incorporadas nas descrições e o vídeo são cobertos apenas pela URL.",
-      "video_url": "Vídeo: URL verificada; o conteúdo do vídeo não é coberto."
+      }
     },
     "vote_gate": {
       "blocked": "O conteúdo da cédula não corresponde ao que a organização registrou, então o voto não pode ser registrado. Tente mais tarde ou entre em contato com a organização.",
