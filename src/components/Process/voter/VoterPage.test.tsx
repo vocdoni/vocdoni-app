@@ -229,9 +229,9 @@ const pushServer = (process: VotingProcessResponse) => {
   act(() => queryClient.setQueryData(electionQueryKeys.election('p1'), process))
 }
 
-const identify = async () => {
+const identify = async (memberNumber = '42') => {
   await onScreen('identify')
-  fireEvent.change(within(current()).getByRole('textbox'), { target: { value: '42' } })
+  fireEvent.change(within(current()).getByRole('textbox'), { target: { value: memberNumber } })
   fireEvent.click(within(current()).getByRole('checkbox', { hidden: true }))
   fireEvent.click(within(current()).getByRole('button', { name: 'voter.continue' }))
   await onScreen('question')
@@ -576,6 +576,38 @@ describe('voter page membership check', () => {
     })
     await onScreen('identify')
     expect(within(current()).getByText('voter.identify.session_expired')).toBeInTheDocument()
+  })
+})
+
+describe('a session that ends leaves no answer for the next voter', () => {
+  const signOut = async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'voter.sign_out' }))
+    await onScreen('identify')
+  }
+  const lostSession = async () => {
+    server.check = 'unauthorized'
+    act(() => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+    })
+    await onScreen('identify')
+  }
+
+  // Voter A's answer is in the flow and in the SDK form: neither may reach voter B.
+  it.each([
+    ['signs out', signOut],
+    ['gets a 401 from the check', lostSession],
+  ])('after voter A %s, voter B finds question 1 unanswered', async (_how, end) => {
+    renderPage()
+    await identify()
+    await answerFirst()
+    await end()
+    server.check = 'ok'
+    await identify('43')
+    expect(within(current()).getByDisplayValue('1')).not.toBeChecked()
+    // "Vote" is off for everyone until it arms.
+    await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
+    expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled')
   })
 })
 
