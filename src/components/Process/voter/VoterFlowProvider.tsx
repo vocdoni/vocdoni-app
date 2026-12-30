@@ -552,8 +552,10 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     const outcomes = cast.members.map(outcomeOf)
     const landed = cast.members.filter((_, at) => outcomes[at] === 'landed')
     const elsewhere = cast.members.filter((_, at) => outcomes[at] === 'votedElsewhere')
-    const stillToVote =
-      cast.members.find((member) => !landed.includes(member) && !elsewhere.includes(member)) ?? cast.members[0]
+    const dropped = cast.members.filter((_, at) => outcomes[at] === 'dropped')
+    const pending = cast.members.filter((member) => !landed.includes(member) && !elsewhere.includes(member))
+    // A question the SDK left out because it closed is not the one to blame: a failure shows on one still to vote.
+    const stillToVote = pending.find((member) => !dropped.includes(member)) ?? pending[0] ?? cast.members[0]
     if (landed.length) {
       dispatch({
         type: 'castLanded',

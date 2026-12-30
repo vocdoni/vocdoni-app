@@ -1370,6 +1370,25 @@ describe('VoterFlowProvider, the SDK lists decide what the room sends', () => {
     expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1] })
   })
 
+  // The SDK drops the closed question from the cast, and the other one fails: the sentence goes on the failed one.
+  it('puts the failure of a together cast on the question still to vote, not on one the SDK dropped', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
+    await renderFlow()
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.dropped = [{ questionId: 'q1', reason: 'closed' }]
+      return false
+    })
+    sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    await waitFor(() =>
+      expect(probe.current?.state).toMatchObject({ castQuestionId: 'q2', castError: 'errors.vote_failed' })
+    )
+  })
+
   it('a question being sent keeps its place while the vote runs, and not on a status left behind', async () => {
     sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
     sdk.voteStatus = { q2: 'submitting', q3: 'confirming' }
