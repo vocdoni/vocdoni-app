@@ -151,6 +151,7 @@
     "vote_partial": "Només s'ha emès una part del teu vot: s'han registrat {{ cast }} de {{ total }} preguntes. {{ detail }} Torna a enviar-lo per reintentar les que han fallat.",
     "vote_unconfirmed": "Encara no s'ha pogut confirmar el teu vot. És possible que s'hagi registrat igualment: torna-ho a enviar d'aquí a un moment per comprovar-ho.",
     "vote_eligibility_changed": "El teu dret a votar ha canviat des que es va mostrar la papereta. Revisa les teves respostes i torna a votar.",
+    "vote_ballot_changed": "La papereta ha canviat mentre confirmaves. El teu vot no s'ha emès: revisa les teves respostes i torna'l a enviar.",
     "vote_ineligible_question": "No tens dret a votar en aquesta pregunta.",
     "vote_ineligible_questions": "No tens dret a votar en les preguntes que queden.",
     "wrong_data_description": "Les dades especificades no són correctes",

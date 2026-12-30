@@ -151,6 +151,7 @@
     "vote_partial": "Só parte do teu voto foi registada: foram registadas {{ cast }} de {{ total }} perguntas. {{ detail }} Submete novamente para repetir as que falharam.",
     "vote_unconfirmed": "Ainda não foi possível confirmar o teu voto. Pode, no entanto, ter sido registado: submete-o novamente daqui a pouco para verificar.",
     "vote_eligibility_changed": "O teu direito a votar mudou desde que o boletim foi mostrado. Revê as tuas respostas e volta a votar.",
+    "vote_ballot_changed": "O boletim mudou enquanto confirmavas. O teu voto não foi submetido: revê as tuas respostas e submete-o novamente.",
     "vote_ineligible_question": "Não tens direito a votar nesta pergunta.",
     "vote_ineligible_questions": "Não tens direito a votar nas perguntas que faltam.",
     "wrong_data_description": "Os dados indicados não estão corretos",

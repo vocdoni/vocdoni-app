@@ -148,6 +148,7 @@
     "vote_partial": "Zure botoaren zati bat bakarrik eman da: {{ total }} galderatik {{ cast }} erregistratu dira. {{ detail }} Bidali berriro huts egin dutenak berriz saiatzeko.",
     "vote_unconfirmed": "Oraindik ezin izan da zure botoa berretsi. Baliteke erregistratuta egotea: bidali berriro une batzuk barru, egiaztatzeko.",
     "vote_eligibility_changed": "Zure bozkatzeko eskubidea aldatu da papereta erakutsi zenetik. Berrikusi zure erantzunak eta bozkatu berriro.",
+    "vote_ballot_changed": "Papereta aldatu egin da berresten ari zinela. Zure botoa ez da eman: berrikusi zure erantzunak eta bidali berriro.",
     "vote_ineligible_question": "Ez duzu galdera honetan bozkatzeko eskubiderik.",
     "vote_ineligible_questions": "Ez duzu geratzen diren galderetan bozkatzeko eskubiderik.",
     "wrong_data_description": "Emandako datuak ez dira zuzenak",

@@ -148,6 +148,7 @@
     "vote_partial": "Deine Stimme wurde nur teilweise abgegeben: {{ cast }} von {{ total }} Fragen wurden erfasst. {{ detail }} Sende sie erneut, um die fehlgeschlagenen zu wiederholen.",
     "vote_unconfirmed": "Deine Stimme konnte noch nicht bestätigt werden. Sie wurde eventuell trotzdem erfasst: Sende sie in einem Moment erneut, um es zu überprüfen.",
     "vote_eligibility_changed": "Dein Stimmrecht hat sich geändert, seit der Stimmzettel angezeigt wurde. Überprüfe deine Antworten und stimme erneut ab.",
+    "vote_ballot_changed": "Der Stimmzettel hat sich geändert, während du bestätigt hast. Deine Stimme wurde nicht abgegeben: Überprüfe deine Antworten und sende sie erneut.",
     "vote_ineligible_question": "Du bist für diese Frage nicht stimmberechtigt.",
     "vote_ineligible_questions": "Du bist für die verbleibenden Fragen nicht stimmberechtigt.",
     "wrong_data_description": "Die angegebenen Daten sind nicht korrekt",

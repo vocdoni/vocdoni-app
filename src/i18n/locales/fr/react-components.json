@@ -151,6 +151,7 @@
     "vote_partial": "Votre vote n'a été émis qu'en partie : {{ cast }} questions sur {{ total }} ont été enregistrées. {{ detail }} Soumettez-le à nouveau pour réessayer celles qui ont échoué.",
     "vote_unconfirmed": "Votre vote n'a pas encore pu être confirmé. Il a peut-être été enregistré malgré tout : soumettez-le à nouveau dans un instant pour vérifier.",
     "vote_eligibility_changed": "Votre éligibilité a changé depuis l'affichage du bulletin. Vérifiez vos réponses et votez à nouveau.",
+    "vote_ballot_changed": "Le bulletin a changé pendant que vous confirmiez. Votre vote n'a pas été émis : vérifiez vos réponses et soumettez-le à nouveau.",
     "vote_ineligible_question": "Vous n'êtes pas autorisé à voter sur cette question.",
     "vote_ineligible_questions": "Vous n'êtes pas autorisé à voter sur les questions restantes.",
     "wrong_data_description": "Les données fournies ne sont pas correctes",

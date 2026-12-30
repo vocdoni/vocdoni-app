@@ -151,6 +151,7 @@
     "vote_partial": "Il tuo voto è stato espresso solo in parte: sono state registrate {{ cast }} domande su {{ total }}. {{ detail }} Invialo di nuovo per riprovare quelle non riuscite.",
     "vote_unconfirmed": "Non è stato ancora possibile confermare il tuo voto. Potrebbe comunque essere stato registrato: invialo di nuovo tra poco per verificarlo.",
     "vote_eligibility_changed": "Il tuo diritto di voto è cambiato da quando è stata mostrata la scheda. Controlla le tue risposte e vota di nuovo.",
+    "vote_ballot_changed": "La scheda è cambiata mentre confermavi. Il tuo voto non è stato espresso: controlla le tue risposte e invialo di nuovo.",
     "vote_ineligible_question": "Non hai il diritto di votare su questa domanda.",
     "vote_ineligible_questions": "Non hai il diritto di votare sulle domande rimanenti.",
     "wrong_data_description": "I dati specificati non sono corretti",

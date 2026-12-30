@@ -151,6 +151,7 @@
     "vote_partial": "Apenas parte do seu voto foi registrada: {{ cast }} de {{ total }} perguntas foram registradas. {{ detail }} Envie novamente para tentar de novo as que falharam.",
     "vote_unconfirmed": "Ainda não foi possível confirmar o seu voto. Ele pode ter sido registrado mesmo assim: envie novamente daqui a pouco para verificar.",
     "vote_eligibility_changed": "Seu direito de voto mudou desde que a cédula foi exibida. Revise suas respostas e vote novamente.",
+    "vote_ballot_changed": "A cédula mudou enquanto você confirmava. Seu voto não foi registrado: revise suas respostas e envie novamente.",
     "vote_ineligible_question": "Você não tem direito a votar nesta pergunta.",
     "vote_ineligible_questions": "Você não tem direito a votar nas perguntas restantes.",
     "wrong_data_description": "Os dados informados não estão corretos",
