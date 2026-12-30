@@ -16,7 +16,6 @@ import type { MemberRecord } from './detectIssues'
 import type { DroppedContact } from './payload'
 import { quotedList } from './quotedList'
 import type { ReturnToKind } from './returnTo'
-import { REVIEW_RETENTION_DAYS } from '../reviewRetention'
 import { ImportUndo, UndoneNotes, undoneTitle, useUndoableUntil } from './ImportUndo'
 import { keptMemberIds, useKeptMemberNames } from './keptMembers'
 import { useImportJob } from './useImportJob'
@@ -28,7 +27,7 @@ const LISTED_FAILURES = 10
 /** A label the import put on members: `members` is how many, `created` when the import created it */
 export type ImportedLabel = { id: string; name: string; members: number; created: boolean }
 
-export type NextAction = 'return' | 'members' | 'new_members' | 'import_view' | 'review' | 'labelled'
+export type NextAction = 'return' | 'members' | 'new_members' | 'import_view' | 'review'
 
 type DoneStepProps = {
   jobId: string
@@ -46,8 +45,7 @@ type DoneStepProps = {
   /** The labels created for this import, by name: they stay when the import fails */
   createdLabels: string[]
   returnTo: ReturnToKind | null
-  /** The label of a `labelled` action: its members list is filtered to that one label */
-  onNext: (next: NextAction, labelId?: string) => void
+  onNext: (next: NextAction) => void
   /** The job failed before adding any row: the review is shown again, with the choices still made */
   onRetry: () => void
   /** Starts another file from the upload step */
@@ -170,7 +168,9 @@ export const DoneStep = ({
       case 'email':
         return t('members.import.done.failed_email', { defaultValue: 'The email isn’t valid, so it was left out.' })
       case 'phone':
-        return t('members.import.done.failed_phone', { defaultValue: 'The mobile isn’t valid, so it was left out.' })
+        return t('members.import.done.failed_phone', {
+          defaultValue: 'The phone number isn’t valid, so it was left out.',
+        })
       case 'birth_date':
         return t('members.import.done.failed_birth_date', {
           defaultValue: 'The birth date isn’t one we can read, so it was left out.',
@@ -562,15 +562,12 @@ export const DoneStep = ({
       {review > 0 && (
         <Card.Root variant='sunken' size='sm'>
           <SectionHeader
+            align={{ md: 'center' }}
             title={t('members.import.done.review_title', {
               count: review,
               formattedCount: format(review),
               defaultValue_one: '{{formattedCount}} member is waiting in “To review”',
               defaultValue_other: '{{formattedCount}} members are waiting in “To review”',
-            })}
-            description={t('members.import.done.review_description', {
-              defaultValue: 'They have not been imported yet. You have {{days}} days to answer them, from Members.',
-              days: REVIEW_RETENTION_DAYS,
             })}
             actions={
               <Button variant='outline' onClick={() => onNext('review')}>
@@ -656,16 +653,6 @@ export const DoneStep = ({
             {t('members.import.done.show_import', { defaultValue: 'See this import in Members' })}
           </Button>
         )}
-        {labels.map((label) => (
-          <Link key={label.id} asChild variant='row-action-wrap'>
-            <button type='button' onClick={() => onNext('labelled', label.id)}>
-              {t('members.import.done.show_labelled', {
-                label: label.name,
-                defaultValue: 'Show the members with “{{label}}”',
-              })}
-            </button>
-          </Link>
-        ))}
         {failures.rows.length > 0 && (
           <Link asChild variant='row-action'>
             <button type='button' onClick={downloadFailures}>

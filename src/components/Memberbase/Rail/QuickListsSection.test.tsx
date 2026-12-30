@@ -55,8 +55,8 @@ describe('QuickListsSection', () => {
     renderSection()
 
     expect(row('No email')).toHaveTextContent(quantity(4))
-    expect(row('No mobile')).toHaveTextContent(quantity(3))
-    expect(row('No email or mobile')).toHaveTextContent(quantity(2))
+    expect(row('No phone')).toHaveTextContent(quantity(3))
+    expect(row('No email or phone')).toHaveTextContent(quantity(2))
     expect(row('Incomplete email')).toHaveTextContent(quantity(1))
     expect(row('Under 18')).toHaveTextContent(quantity(5))
     expect(row('Under 30')).toHaveTextContent(quantity(6))

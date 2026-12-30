@@ -438,14 +438,14 @@ describe('CheckStep', () => {
     await user.click(screen.getByRole('radio', { name: /^\d+\s*New/ }))
     await user.click(screen.getByRole('radio', { name: /^\d+\s*To review/ }))
     await user.click(screen.getByRole('button', { name: 'Import it without email' }))
-    await user.click(screen.getByRole('button', { name: 'Import it without mobile' }))
+    await user.click(screen.getByRole('button', { name: 'Import it without the phone number' }))
 
     const answers: CheckAnswers = { keeps: {}, without: { 0: ['email', 'phone'] }, out: new Set() }
     const next = propsFor({ records, verdicts, answers })
     rerender(<CheckStep {...next.props} onWithout={callbacks.onWithout} />)
 
     expect(screen.getByText('Imported without email')).toBeInTheDocument()
-    expect(screen.getByText('Imported without mobile')).toBeInTheDocument()
+    expect(screen.getByText('Imported without the phone number')).toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: 'Look at it again' })[0])
     expect(callbacks.onWithout).toHaveBeenLastCalledWith(0, 'email', false)
   })
@@ -513,7 +513,7 @@ describe('CheckStep', () => {
     expect(screen.queryByRole('columnheader', { name: 'Phone', hidden: true })).not.toBeInTheDocument()
   })
 
-  it('says a member in a running census gets the code at the new email or mobile, on the Changing tab', async () => {
+  it('says a member in a running census gets the code at the new email or phone number, on the Changing tab', async () => {
     const user = userEvent.setup()
     const { props } = propsFor({
       records: [{ name: 'A', email: 'a@x.org' }],
@@ -525,7 +525,7 @@ describe('CheckStep', () => {
     expect(screen.getByText(/already in the census of a vote in progress/)).toBeInTheDocument()
   })
 
-  it('leaves the running-census note out when the file has no email or mobile column', async () => {
+  it('leaves the running-census note out when the file has no email or phone column', async () => {
     const user = userEvent.setup()
     const { props } = propsFor({
       records: [{ name: 'A' }],
@@ -545,7 +545,7 @@ describe('CheckStep', () => {
     })
 
     expect(screen.getByText('A member you have has this name, but other details differ.')).toBeInTheDocument()
-    expect(screen.getByText('You will answer this in Members, after the import.')).toBeInTheDocument()
+    expect(screen.getByText('You will review this in Members, after the import.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save the fix' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Import it without email' })).not.toBeInTheDocument()
 
@@ -623,7 +623,7 @@ describe('CheckStep', () => {
       uncomparedUnchanged: 1,
     })
 
-    const submit = await screen.findByRole('button', { name: 'Import the mobile or password of 1 member' })
+    const submit = await screen.findByRole('button', { name: 'Import the phone number or password of 1 member' })
     expect(submit).toBeEnabled()
     expect(screen.queryByText('Every row is already the same, or not imported.')).not.toBeInTheDocument()
     await userEvent.setup().click(submit)
@@ -705,7 +705,7 @@ describe('CheckStep', () => {
     expect(await screen.findByText(/An empty cell never erases a value you already have/)).toBeInTheDocument()
     expect(screen.getByText(/4 members you have are not in the file. They are untouched./)).toBeInTheDocument()
     expect(screen.getByText(/We can’t tell who you already have/)).toBeInTheDocument()
-    expect(screen.getByText(/Mobiles and passwords can’t be compared/)).toBeInTheDocument()
+    expect(screen.getByText(/The phone numbers and passwords in the file will replace/)).toBeInTheDocument()
   })
 
   it('shows the rule of a file checked in parts', async () => {
@@ -730,7 +730,7 @@ describe('CheckStep', () => {
 
     expect(await screen.findByRole('radio', { name: /^\d+\s*New/ })).toBeInTheDocument()
     expect(screen.queryByText(/We can’t tell who you already have/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/Mobiles and passwords/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/The phone numbers and passwords/)).not.toBeInTheDocument()
     expect(screen.queryByText(/An empty cell never erases/)).not.toBeInTheDocument()
   })
 

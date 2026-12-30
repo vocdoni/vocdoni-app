@@ -138,8 +138,6 @@ export const link = defineRecipe({
       // The one action of a list row or card ("Continue", "Duplicate"): 15px text and a touch hit area up to `lg` (the
       // touch boards keep 15px on a tablet too), text alone from `lg`.
       'row-action': rowAction,
-      // The same action with a label that may run to two lines: it wraps from its start, not centred.
-      'row-action-wrap': { ...rowAction, whiteSpace: 'normal', textAlign: 'start' },
       // A whole row-sized link used as a tile: a centred label with badges laid over its corners.
       tile: {
         flexGrow: 1,

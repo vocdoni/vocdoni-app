@@ -67,7 +67,7 @@ describe('UndoImportDialog', () => {
     expect(screen.getByText('The member that changed goes back to how it was.')).toBeInTheDocument()
     expect(screen.getByText('The labels this import added are taken off those members.')).toBeInTheDocument()
     expect(screen.getByText('The 8 members to review are dropped.')).toBeInTheDocument()
-    expect(screen.getByText('Rows you already answered in “To review” stay as they are.')).toBeInTheDocument()
+    expect(screen.getByText('Rows you already reviewed in “To review” stay as they are.')).toBeInTheDocument()
     expect(screen.getByText(/the undo is refused and nothing changes/)).toBeInTheDocument()
     expect(screen.queryByText(/deleted/i)).not.toBeInTheDocument()
   })

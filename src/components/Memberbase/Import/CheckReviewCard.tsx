@@ -44,7 +44,7 @@ export const useCheckTexts = () => {
         defaultValue: 'This email isn’t valid. Fix it, or import without it.',
       }),
       invalid_phone: t('members.import.check.problem_phone', {
-        defaultValue: 'This mobile isn’t valid. Use digits, with the country code (+34…) if it’s from abroad.',
+        defaultValue: 'This phone number isn’t valid. Use digits, with the country code (+34…) if it’s from abroad.',
       }),
       invalid_birth_date: t('members.import.check.problem_birth_date', {
         defaultValue: 'This birth date isn’t valid. Fix it, or import without it.',
@@ -82,7 +82,7 @@ export const useCheckTexts = () => {
     } satisfies Record<MemberMatchReason, string>,
     answeredWithout: {
       email: t('members.import.check.answered_without_email', { defaultValue: 'Imported without email' }),
-      phone: t('members.import.check.answered_without_phone', { defaultValue: 'Imported without mobile' }),
+      phone: t('members.import.check.answered_without_phone', { defaultValue: 'Imported without the phone number' }),
       birthDate: t('members.import.check.answered_without_birth_date', {
         defaultValue: 'Imported without birth date',
       }),
@@ -90,7 +90,7 @@ export const useCheckTexts = () => {
     reasonUnknown: t('members.import.check.reason_unknown', { defaultValue: 'Needs a check in Members.' }),
     without: {
       email: t('members.import.check.without_email', { defaultValue: 'Import it without email' }),
-      phone: t('members.import.check.without_phone', { defaultValue: 'Import it without mobile' }),
+      phone: t('members.import.check.without_phone', { defaultValue: 'Import it without the phone number' }),
       birthDate: t('members.import.check.without_birth_date', { defaultValue: 'Import it without birth date' }),
     } satisfies Record<DroppableField, string>,
   }
@@ -269,7 +269,7 @@ export const CheckReviewCard = ({
               {!out && (
                 <Text textStyle='caption' color='fg.subtle'>
                   {t('members.import.check.queued_note', {
-                    defaultValue: 'You will answer this in Members, after the import.',
+                    defaultValue: 'You will review this in Members, after the import.',
                   })}
                 </Text>
               )}

@@ -202,7 +202,7 @@ export const ReviewQueue = () => {
           <Text textStyle='body-sm' color='fg.subtle'>
             {t('members.review.intro', {
               defaultValue:
-                'None of these changes your list until you say what to do. Rows you leave unanswered are dropped {{days}} days after their import.',
+                'None of these changes your list until you say what to do. Rows you leave unreviewed are dropped {{days}} days after their import.',
               days: REVIEW_RETENTION_DAYS,
             })}
           </Text>
@@ -223,7 +223,7 @@ export const ReviewQueue = () => {
               icon={CheckIcon}
               title={t('members.review.empty', { defaultValue: 'Nothing left to review' })}
               description={t('members.review.empty_description', {
-                defaultValue: 'Every member of your imports has an answer.',
+                defaultValue: 'Every member of your imports has been reviewed.',
               })}
             >
               <Link asChild variant='row-action'>

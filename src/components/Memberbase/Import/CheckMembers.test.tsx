@@ -44,7 +44,7 @@ describe('NewMembers', () => {
     )
 
     expect(screen.queryByRole('columnheader', { name: 'Phone', hidden: true })).not.toBeInTheDocument()
-    expect(screen.queryByText('No mobile')).not.toBeInTheDocument()
+    expect(screen.queryByText('No phone')).not.toBeInTheDocument()
   })
 
   it('shows the member number of the member, not the row of the file', () => {

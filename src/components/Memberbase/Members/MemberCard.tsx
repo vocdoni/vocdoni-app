@@ -54,7 +54,7 @@ const MemberCard = ({ member, actions, selectable = true, children }: MemberCard
           <Text color='fg.subtle'>
             {member.phone
               ? t('members.table.no_email', { defaultValue: 'No email' })
-              : t('members.table.no_contact', { defaultValue: 'No email or mobile' })}
+              : t('members.table.no_contact', { defaultValue: 'No email or phone' })}
           </Text>
         )}
         <MemberLabelTags member={member} />

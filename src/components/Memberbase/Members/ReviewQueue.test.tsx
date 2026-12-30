@@ -184,13 +184,13 @@ describe('ReviewQueue rows', () => {
 })
 
 describe('ReviewQueue retention', () => {
-  it('says the rows left unanswered are dropped after 30 days', () => {
+  it('says the rows left unreviewed are dropped after 30 days', () => {
     setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés')])
     renderQueue()
 
     expect(
       screen.getByText(
-        'None of these changes your list until you say what to do. Rows you leave unanswered are dropped 30 days after their import.'
+        'None of these changes your list until you say what to do. Rows you leave unreviewed are dropped 30 days after their import.'
       )
     ).toBeInTheDocument()
   })
@@ -372,7 +372,7 @@ describe('ReviewQueue sheet flow', () => {
     await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(screen.queryByRole('dialog', { name: 'Biel Tarrés' })).not.toBeInTheDocument()
-    expect(hoisted.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Someone already answered this one.' }))
+    expect(hoisted.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Someone already reviewed this one.' }))
     expect(hoisted.invalidate).toHaveBeenCalled()
   })
 })

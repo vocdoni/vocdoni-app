@@ -24,7 +24,7 @@ import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { hashMemberPasswords } from '~utils/member-password'
 import { type MemberFieldId, useMemberFields } from '../fields'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
-import { membersImportPath, membersLabelsPath, membersListPath, membersReviewPath } from '../membersHandoff'
+import { membersImportPath, membersListPath, membersReviewPath } from '../membersHandoff'
 import { autoMatch, type ColumnTarget } from './autoMatch'
 import { canSkipMatch, detectNameOrder, type NameOrder } from './columns'
 import { buildCheckPlan, type CheckAnswers, type DroppableField, unsentRows } from './checkPlan'
@@ -591,10 +591,9 @@ export const MembersImport = () => {
     if (submitted?.jobId && getStoredImportJobId(account) === submitted.jobId) setStoredImportJobId(null, account)
   }, [currentAddress, submitted?.jobId])
 
-  const onNext = (next: NextAction, labelId?: string) => {
+  const onNext = (next: NextAction) => {
     trackAnalyticsEvent({ name: AnalyticsEvents.MembersImportNextClicked, props: { next } })
     if (next === 'return' && returnTo) navigate(returnTo)
-    else if (next === 'labelled' && labelId) navigate(membersLabelsPath([labelId]))
     else if ((next === 'new_members' || next === 'import_view') && submitted)
       navigate(membersImportPath(submitted.importId))
     else if (next === 'review') navigate(membersReviewPath)

@@ -835,7 +835,7 @@ describe('MembersTable toolbar and rows', () => {
     ])
 
     expect(screen.getByText('No email')).toBeInTheDocument()
-    expect(screen.getByText('No email or mobile')).toBeInTheDocument()
+    expect(screen.getByText('No email or phone')).toBeInTheDocument()
     expect(screen.queryByText('600000002')).not.toBeInTheDocument()
   })
 

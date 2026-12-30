@@ -103,7 +103,7 @@ export const UndoImportDialog = ({ record, hadLabels, onConfirm, pending, ...dia
       {record.review > 0 && (
         <Text textStyle='dialog-body' color='fg.muted'>
           {t('members.import.undo.answered', {
-            defaultValue: 'Rows you already answered in “To review” stay as they are.',
+            defaultValue: 'Rows you already reviewed in “To review” stay as they are.',
           })}
         </Text>
       )}

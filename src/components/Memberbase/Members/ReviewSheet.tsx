@@ -226,7 +226,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
         note: t('members.review.not_compared', { defaultValue: 'Can’t be compared' }),
         listed: listed.phone,
         filed: filed.phone,
-        empty: t('members.import.check.no_mobile', { defaultValue: 'No mobile' }),
+        empty: t('members.import.check.no_mobile', { defaultValue: 'No phone' }),
         hidden: true,
         same: true,
       },
@@ -252,7 +252,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
     shownItemId.current = itemId
   }, [itemId])
 
-  const answerNotSaved = t('members.review.answer_not_saved', { defaultValue: 'Your answer was not saved.' })
+  const answerNotSaved = t('members.review.answer_not_saved', { defaultValue: 'The change was not saved.' })
   // Why the server refused the answer, when the sheet can say it. Others get the generic message.
   const refusalMessage = (error: Error): string | undefined => {
     switch (apiErrorDetails(error)?.code) {
@@ -262,18 +262,18 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
         })
       case ErrorCode.DuplicateConflict:
         return t('members.review.error_duplicate', {
-          defaultValue: 'This member is already in your list. Answer “Yes, it’s the same member” instead.',
+          defaultValue: 'This member is already in your list. Choose “Yes, it’s the same member” instead.',
         })
       case ErrorCode.UpdateWouldCreateDuplicates:
         return t('members.review.error_would_duplicate', {
           defaultValue:
-            'Another member of a census would end up with the same sign-in details. Change one of them, then answer again.',
+            'Another member of a census would end up with the same sign-in details. Change one of them, then try again.',
         })
       case ErrorCode.ImportInProgress:
         return importInProgressMessage(t)
       case ErrorCode.PublishInProgress:
         return t('members.review.error_publishing', {
-          defaultValue: 'A vote this member would join is being published right now. Wait a moment, then answer again.',
+          defaultValue: 'A vote this member would join is being published right now. Wait a moment, then try again.',
         })
     }
     return undefined
@@ -288,7 +288,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
     toast({
       title: reason
         ? answerNotSaved
-        : t('members.review.answer_error', { defaultValue: 'Could not save your answer. Try again.' }),
+        : t('members.review.answer_error', { defaultValue: 'Could not save the change. Try again.' }),
       description: reason,
       type: 'error',
       duration: 3000,
@@ -302,7 +302,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
       return
     }
     toast({
-      title: t('members.review.already_answered', { defaultValue: 'Someone already answered this one.' }),
+      title: t('members.review.already_answered', { defaultValue: 'Someone already reviewed this one.' }),
       type: 'info',
       duration: 3000,
       isClosable: true,

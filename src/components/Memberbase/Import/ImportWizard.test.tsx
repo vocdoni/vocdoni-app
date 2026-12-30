@@ -530,7 +530,11 @@ describe('MembersImport', () => {
       within(screen.getByRole('row', { name: /Pere/ }))
         .getAllByRole('cell')
         .map((cell) => cell.textContent)
-    ).toEqual(['4', 'Pere', 'The email isn’t valid, so it was left out. The mobile isn’t valid, so it was left out.'])
+    ).toEqual([
+      '4',
+      'Pere',
+      'The email isn’t valid, so it was left out. The phone number isn’t valid, so it was left out.',
+    ])
     // The failed rows can be downloaded
     expect(screen.getByRole('button', { name: 'Download the row with a problem' })).toBeInTheDocument()
     // The receipt says how the job went, so the members list stops following it
@@ -1243,7 +1247,7 @@ describe('MembersImport', () => {
     await upload(user, 'Name;Email;Password\nAnna;anna@example.org;Secret123\n')
     await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
 
-    const submit = await screen.findByRole('button', { name: 'Import the mobile or password of 1 member' })
+    const submit = await screen.findByRole('button', { name: 'Import the phone number or password of 1 member' })
     expect(submit).toBeEnabled()
     await user.click(submit)
     await waitFor(() =>
@@ -1423,7 +1427,7 @@ describe('MembersImport', () => {
         )
       )
 
-    it('says which labels the import put on how many members, and links to each one alone', async () => {
+    it('says which labels the import put on how many members, with no link per label', async () => {
       members.labels = [socis]
       members.job = { jobId: 'job-1', status: 'completed', result: { added: 2, total: 2, progress: 100 }, errors: [] }
       const user = userEvent.setup()
@@ -1440,10 +1444,8 @@ describe('MembersImport', () => {
       expect(
         await screen.findByText('Labels: we added “Socis” to 2 members and “Lectores” (new) to 2 members.')
       ).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Show the members with “Socis”' })).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /Show the members with the labels/ })).not.toBeInTheDocument()
-      await user.click(screen.getByRole('button', { name: 'Show the members with “Lectores”' }))
-      expect(await screen.findByText('?labels=new-Lectores')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Show the 2 new members' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /Show the members with/ })).not.toBeInTheDocument()
     })
 
     it('creates the label a column names before the import, and sends its id to each member', async () => {
@@ -1993,9 +1995,6 @@ describe('MembersImport', () => {
       expect(screen.queryByText('not imported')).toBeNull()
       expect(screen.getByText(/You now have/).closest('p')).toHaveTextContent('You now have 5 members.')
       expect(screen.getByText('1 member is waiting in “To review”')).toBeInTheDocument()
-      expect(
-        screen.getByText('They have not been imported yet. You have 30 days to answer them, from Members.')
-      ).toBeInTheDocument()
 
       await user.click(screen.getByRole('button', { name: 'Review them now' }))
       expect(track).toHaveBeenCalledWith({ name: 'members_import_next_clicked', props: { next: 'review' } })
