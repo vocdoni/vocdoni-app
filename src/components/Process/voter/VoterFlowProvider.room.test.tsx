@@ -19,6 +19,8 @@ const sdk = vi.hoisted(() => ({
   voteIds: {} as Record<string, string>,
   voteStatus: {} as Record<string, string>,
   voting: false,
+  /** Secret questions whose encryption keys are not published yet. */
+  awaitingKeys: [] as string[],
   pendingVotes: {} as Record<string, true>,
   errors: {} as Record<string, unknown>,
   // What the voter check answers: the questions on chain for this voter, and the ones they may not vote.
@@ -85,12 +87,13 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     status,
     endedAt,
     results: { voteCount, maxVoters: 10 },
+    secretUntilTheEnd: sdk.awaitingKeys.includes(`q${n}`),
     metadata,
   })
   // One object per read, so a test that changes the read gives the provider a new process, as a poll would.
   let cached: { key: string; value: unknown } | undefined
   const electionOf = () => {
-    const key = `${sdk.q3Votes}|${sdk.statuses.join(',')}|${sdk.endDate}|${sdk.initialStatus}|${sdk.voterLayout}|${sdk.voterQuestions}`
+    const key = `${sdk.q3Votes}|${sdk.statuses.join(',')}|${sdk.endDate}|${sdk.initialStatus}|${sdk.voterLayout}|${sdk.voterQuestions}|${sdk.awaitingKeys}`
     if (cached?.key === key) return cached.value as ReturnType<typeof build>
     const value = build()
     cached = { key, value }
@@ -285,6 +288,7 @@ beforeEach(() => {
   sdk.voteIds = {}
   sdk.voteStatus = {}
   sdk.voting = false
+  sdk.awaitingKeys = []
   sdk.pendingVotes = {}
   sdk.errors = {}
   sdk.checkVoted = ['q1']
@@ -1356,6 +1360,14 @@ describe('VoterFlowProvider, the SDK lists decide what the room sends', () => {
       await probe.current?.castGroup()
     })
     expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q1', 'q2'] })
+  })
+
+  it('a secret question waiting for its encryption keys keeps its Vote button', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
+    sdk.awaitingKeys = ['q1']
+    await renderFlow()
+    expect(probe.current?.facts.room?.questions.map((question) => question.action)).toEqual(['vote', 'vote', undefined])
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1] })
   })
 
   it('a question being sent keeps its place while the vote runs, and not on a status left behind', async () => {

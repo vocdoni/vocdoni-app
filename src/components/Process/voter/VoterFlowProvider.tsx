@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { computeProcessStatus, isSecretUntilTheEnd, resolveEndDate } from '@vocdoni/api-client'
 import { isQuestionAnswered } from '@vocdoni/ballot'
 import {
+  awaitingKeysQuestionIds,
   electionQueryKeys,
   lockedQuestionNotice,
   resendableQuestionIds,
@@ -144,8 +145,8 @@ type VoterFlowProviderProps = {
 }
 
 /**
- * The voter page's state: the facts the SDK reports, the voter's navigation and
- * answers, and the one screen they decide (`deriveVoterScreen`). Rendered inside `ElectionProvider`, the voter's
+ * The voter page's state: the facts the SDK reports, the voter's navigation and answers, and the one screen they
+ * decide (`deriveVoterScreen`). Rendered inside `ElectionProvider`, the voter's
  * `ConfirmProvider`, `QuestionsFormProvider` and `CspAuthProvider`. It renders nothing until the process read exists
  * (so `checking` for a read not loaded is never drawn); the page always seeds that read from the server.
  */
@@ -249,10 +250,14 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     (question, index) => !!lockedNotice(question.id) || isQuestionAnswered(question, state.answers[String(index)])
   )
   const byQuestion = !!election && isQuestionByQuestion(election)
+  // A secret question waiting for its keys keeps its Vote button: the SDK's refusal says why it cannot be cast yet.
+  const votable = new Set([
+    ...votableQuestionIds(sdkElection, roomNow),
+    ...awaitingKeysQuestionIds(sdkElection, roomNow),
+  ])
+  const resendable = new Set(resendableQuestionIds(sdkElection, roomNow))
   // Every question's state and cast, from the polled process read and the voter's state. `roomNow` is the server's
   // instant on the first frame, so server and browser pick the same screen.
-  const votable = new Set(votableQuestionIds(sdkElection, roomNow))
-  const resendable = new Set(resendableQuestionIds(sdkElection, roomNow))
   const room: RoomFacts | null = election
     ? {
         voteState: deriveVoteState(election, roomNow),
