@@ -9,6 +9,7 @@ import { DashboardContents } from '~components/Dashboard/Contents'
 import { RoutedTabs, type RoutedTab } from '~components/ui/RoutedTabs'
 import { Routes } from '~src/router/routes'
 import { isQuestionByQuestion } from '~src/types/voting-process'
+import { MetadataVerificationProvider } from '../MetadataVerification/context'
 import { PauseBanner } from './PauseBanner'
 import { VoteHeader } from './VoteHeader'
 
@@ -48,14 +49,18 @@ export const ProcessView = () => {
 
   return (
     <ActionsProvider>
-      <DashboardContents rhythm='board'>
-        {/* Header to tabs as the boards: 20px on a phone, 24px on a tablet, 18px on the desktop. On a very wide
+      {/* The organizer gets an independent check of a published process: its hashes are read from the chain API
+          rather than taken on trust from the SaaS API (the indicator renders nothing for a draft). */}
+      <MetadataVerificationProvider source='chain'>
+        <DashboardContents rhythm='board'>
+          {/* Header to tabs as the boards: 20px on a phone, 24px on a tablet, 18px on the desktop. On a very wide
             screen the page keeps a readable width and sits centred, as the votes list does (board V4VotesWide). */}
-        <Stack gap={{ base: '5', md: '6', lg: '4.5' }} w='full' maxW='content.medium' mx={{ '2xl': 'auto' }}>
-          <VoteHeader />
-          <VoteTabs tabs={tabs} value={value} withNotice />
-        </Stack>
-      </DashboardContents>
+          <Stack gap={{ base: '5', md: '6', lg: '4.5' }} w='full' maxW='content.medium' mx={{ '2xl': 'auto' }}>
+            <VoteHeader />
+            <VoteTabs tabs={tabs} value={value} withNotice />
+          </Stack>
+        </DashboardContents>
+      </MetadataVerificationProvider>
     </ActionsProvider>
   )
 }
